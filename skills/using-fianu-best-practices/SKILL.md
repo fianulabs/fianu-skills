@@ -43,7 +43,7 @@ you need:
 | Choosing event sources (Plugin / API / Control) | `#### Controls > Choosing Sources` |
 | Control scope (repository / module / artifact / release / abstract) | `#### Controls > Control Scope` |
 | Policy layering semantics + override operator | `##### Policy Layering` |
-| Policy variations and the AND/OR resolution | `##### Policy Variations` |
+| Policy variations and how colliding variations merge | `##### Policy Variations` |
 | Gates, integrations (vendors/platforms/instances/tools/plugins), deployments | `### Enforcement`, `### Integration`, `### Deployments` |
 
 ## How other skills cite this skill
