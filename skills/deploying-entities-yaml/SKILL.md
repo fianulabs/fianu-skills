@@ -71,8 +71,9 @@ typically differ per environment — lenient in dev, strict in prod.
 
 Exceptions use the same `enabled` + `detail.policy[]` + `criteria` shape as
 policies, with `type: "exception"` (both top-level and `detail.type`), a
-narrowing criteria block on every block, and **required**
-`expiration.timestamp` and `justification.message`.
+narrowing criteria block on every block, and a **required** `expiration`
+(an `expiration.timestamp` in the future, or `expiration.series`) and
+`justification.message`.
 
 ## spec.yaml — top-level shape
 
@@ -135,7 +136,7 @@ detail:
   justification:
     message: "<why this policy exists / why it changed>"   # REQUIRED
   expiration:
-    timestamp: "<RFC3339>"         # optional for standard; REQUIRED for exception
+    timestamp: "<RFC3339>"         # must be in the future; optional for standard; exception needs this or `series`
 ```
 
 **The YAML key is `detail.policy:`, not `detail.variations:`.** The server
