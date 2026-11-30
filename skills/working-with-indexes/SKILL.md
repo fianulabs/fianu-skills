@@ -34,7 +34,7 @@ POST /entities/indexes/:key/refresh
 
 | Endpoint | Use |
 |---|---|
-| `GET /entities/indexes` | List/filter indexes. Filters: `entityStatus` (`active` \| `archived`), `recomputeStatus` (`current` \| `stale` \| `computing` \| `error`), `assetTypePath`, `indexType`, `includeArchived`. |
+| `GET /entities/indexes` | List/filter indexes. Filters: `entityStatus` (`active` \| `archived`), `recomputeStatus` (`current` \| `stale` \| `computing` \| `error`), `assetTypePath`, `indexType`, `includeArchived`. The list shows only public indexes by default; pass `visibility=` to narrow to one value or `includeHidden=true` to include the private ones. |
 | `GET /entities/indexes/:key` | Fetch one (with its compute state). `:key` is a UUID **or** a path — the backend routes on `IsValidUUID`, so forward the segment unchanged. |
 | `GET /entities/indexes/:key/members` | The assets the worker has matched to this index (paged). |
 | `GET /entities/indexes/:key/examine` | Ops-triage detail. **Not** part of the user-facing surface — use only for debugging. |
