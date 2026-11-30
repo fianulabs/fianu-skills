@@ -628,7 +628,7 @@ A natural constraint emerges when one policy cannot cover the diversity of requi
 
 Policy variations behave largely as they sound. They are variations of a single policy that can exist at the same hierarchy level, and use indexes to isolate the appropriate asset populations to ensure that each variation covers the asset populations that the variation should apply to.
 
-Fianu uses two logical operators, AND and OR, to ensure that when policy variations collide (multiple variations at the same hierarchy apply to the same asset) there is a clear resolution.
+When policy variations collide (multiple variations at the same hierarchy apply to the same asset), they are merged in variation order: for a key several variations set, the later variation's value wins; a key the later variation omits is filled from the earlier ones; and list values are unioned rather than replaced. A variation marked `effect: exempt` removes the policy's requirements for the assets it matches.
 
 
 
@@ -698,7 +698,7 @@ Using the above table, we can now express which combination of policies will be 
 
 - Although`repository_w` does not conform with Policy\( A \) index, it conforms with the \( B_2 \) index, therefore the computed policy will simply be \( B_2 \)
 - Both `repository_x` and `repository_y` conform to Policy \( A \), but each conforms to only one variation of Policy \(B\), so the policy layering is straightforward, \(B_1 \triangleleft A\)  and \(B_2 \triangleleft A\) respectively
-- Because `repository_z` conforms to both \(B_1\) and \( B_2 \) and the variations are separated with an "OR" operator, the repository only needs to only pass one of the two computed policies to be considered passing
+- Because `repository_z` conforms to both \(B_1\) and \( B_2 \), the two variations are merged in variation order into one policy for that repository (Variation 2's values win where both set a key)
 
 
 ---

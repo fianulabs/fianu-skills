@@ -26,13 +26,14 @@ new control.
 Once a candidate plugin is chosen, discover its evidence schema:
 
 ```
-GET /controls/:entity_key/schemas?producer={pluginPath}
+GET /controls/:entity_key/schemas?producer={relationPath}
 ```
 
 `:entity_key` must be an existing control, and the response covers only the
 relations (subscriptions) that control already has. `producer` filters them
-by plugin path, so a plugin the control does not subscribe to returns an
-empty list. Add the subscription to a draft control first.
+by the relation's path (the catalog's "Relation path" column, not the plugin
+name), so a relation the control does not subscribe to returns an empty list.
+Add the subscription to a draft control first.
 
 The response lists the field paths and types available in the plugin's
 evidence output (the `input.detail.*` shape that Rego rules reference). Use

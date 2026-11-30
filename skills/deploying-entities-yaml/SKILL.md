@@ -148,7 +148,10 @@ attribute `variations` — see `deploying-entities-terraform`.)
 
 `detail.policy[]` is evaluated in array order and the **last matching
 variation wins** for a given asset — author broadest-to-narrowest: catch-all
-first, most-specific last. Each block's `policy` map MUST shape-match the
+first, most-specific last. Matching variations merge: a scalar key set by
+several takes the later block's value, a key the later block omits is filled
+from the earlier blocks, and list values are unioned (deduplicated) rather
+than replaced. Each block's `policy` map MUST shape-match the
 parent control's `policyTemplate.measures` tree; a key mismatch silently
 fails at evaluation time.
 
@@ -179,7 +182,7 @@ must be exactly one of (enforced by `PolicyAssetGroup.IsValid`):
 Optional per-block fields: `effect: exempt` skips evaluation entirely for
 matching assets (vs the default `apply`, which runs the control); `locked: true`
 prevents downstream tenants from overriding a block; `name:` labels the block.
-For AND/OR resolution semantics when blocks collide on one asset, see
+For how blocks that collide on one asset merge, see
 `using-fianu-best-practices` → FIANU.md §Policy Variations.
 
 ## index YAML — top-level shape
@@ -361,5 +364,5 @@ drafts in each env.
 - `placing-entities-in-hierarchy` — domain/collection selection.
 - `working-with-evidence-plugins` — picking a plugin for `relations.producer`.
 - `using-fianu-best-practices` → FIANU.md §Policy Variations, §Policy
-  Layering — AND/OR variation resolution and how layered/indexed scopes
+  Layering — variation merging and how layered/indexed scopes
   compose.

@@ -51,6 +51,9 @@ The Fianu UI authors the cast form and persists it verbatim.
   `$asset.labels.contains.(string)(…)`.
 - Negate with a leading `!`: `!$asset.path.(string).matches("^x")`.
 - Series fields use the `$series` sigil: `$series.commit.(string) == '…'`.
+  `$event` is the other runtime sigil. Both exist only when a policy is
+  evaluated, so an index that uses them materializes no members and has no
+  membership preview; the expression is checked live at evaluation time.
 
 > **Dialect note.** Some YAML examples in `deploying-entities-yaml` show an
 > un-cast shorthand (`asset.scm.repository == 'payments-app'`). The runtime

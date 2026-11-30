@@ -151,7 +151,9 @@ POST /evidence/assets/:asset/attestations/snapshot
 }
 ```
 
-Association entries are `{ seriesName?, seriesCode?, seriesId }`.
+Association entries are `{ seriesName?, seriesCode?, seriesId }`. The GET
+snapshot accepts the same thing as repeated `associations=<name>=<value>`
+query params.
 
 **Read this carefully — it is counter-intuitive.** Two separate things happen:
 
@@ -189,8 +191,10 @@ GET /assets/:asset/attestations/export?commit=<git sha>
 
 **The parameter is `commit`, not `seriesId`.** Passing `seriesId` is silently
 ignored — the series predicate then binds an empty string and you get
-`attestations: []` with no error. Same for the POST form, whose body keys are
-`asset` / `commit` / `domains` / `controls`.
+`attestations: []` with no error. The POST form takes the same filters in its
+body (`commit` / `domains` / `controls`); the asset always comes from the path.
+Narrow either form to specific controls or domains with UUIDs (GET:
+repeated `control=` / `domain=` params); a non-UUID value is rejected.
 
 The response is an **object**, not an array:
 

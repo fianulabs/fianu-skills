@@ -32,7 +32,7 @@ GET /console/gates/:gate_entity_key/policies/controls
 
 | Endpoint | Use |
 |---|---|
-| `GET /assets/:asset/gates/policies/controls?timestamp=` | The gates that apply to an asset and the controls each requires **at a point in time** (RFC3339; defaults to now). The runtime view. |
+| `GET /assets/:asset/gates/policies/controls?timestamp=` | The gates that apply to an asset and the controls each requires **at a point in time** (RFC3339; defaults to now). The runtime view. Add `release=<release uuid>` for an asset that is a member of a release, to also list the gates in scope for that release, each with only the controls it requires of the asset as a member. |
 | `GET /assets/children/:asset/gates/policies/controls?timestamp=` | Same, walking a release's child assets (a release bundles many assets). |
 | `GET /console/gates/:gate_entity_key/policies/controls` | The **config** view — the controls a gate requires independent of any asset/commit. Contrast with the runtime views above. |
 
