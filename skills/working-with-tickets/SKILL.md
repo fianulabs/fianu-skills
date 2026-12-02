@@ -94,11 +94,13 @@ none); the snake_case key exists only inside `config`.
 
 ```
 GET /tickets
-  Query params: targetEntityId, targetEntityType, state (open|closed), result,
-                view (created|assigned|all, default created)
+  Query params: targetEntityId, targetEntityType (repeatable), state (open|closed),
+                result, limit, page, view (created|assigned|all, default created)
   Returns: Array of TicketReport with inline conditions
   Note: without view, only tickets the caller created are returned; use
         view=assigned to see tickets where the caller is a resolved approver.
+        view=all returns both and tags each ticket with a `relationship`
+        (`creator` or `approver`).
 
 GET /tickets/:uuid
   Returns: Full TicketReport with all conditions
@@ -181,8 +183,8 @@ For each open ticket with no result:
 - Wait 2 seconds between tickets to avoid API overload.
 - If any ticket processing fails, log the error and continue to the next ticket.
 
-Follow cursor pagination, as the using-fianu-skills skill describes, when
-iterating over more tickets than fit in one page.
+When iterating over more tickets than fit in one page, page `GET /tickets`
+with `limit` and `page` (not a cursor).
 
 ## Edge cases
 
