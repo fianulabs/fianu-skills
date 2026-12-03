@@ -66,7 +66,7 @@ PATCH /assets/releases/:uuid/status
 POST /assets/releases/:uuid/evidence/scan
 POST /assets/releases/:uuid/evidence/resync
 POST /assets/releases/:uuid/evidence/modifiers
-GET  /evidence/assets/release/:uuid/links/snapshot?project=results_only
+GET  /evidence/assets/release/:uuid/links/snapshot
 ```
 
 | Endpoint | Use |
@@ -77,7 +77,7 @@ GET  /evidence/assets/release/:uuid/links/snapshot?project=results_only
 | `POST …/evidence/scan` | Trigger evidence collection for the release. |
 | `POST …/evidence/resync` | Re-pull evidence (e.g. after a late attestation lands). |
 | `POST …/evidence/modifiers` | Apply evidence modifiers (overrides / annotations) to the release. |
-| `GET /evidence/assets/release/:uuid/links/snapshot?project=results_only` | The release's assets with their controls and attestations — the data behind the per-asset pass/fail cards. |
+| `GET /evidence/assets/release/:uuid/links/snapshot` | The release's assets with their controls and attestations — the data behind the per-asset pass/fail cards. |
 
 ## Workflow — "is this release blocked?"
 

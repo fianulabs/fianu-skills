@@ -16,7 +16,7 @@ single `deploy` pass can mix all five.
 
 Load this skill when an agent is authoring or editing on-disk entity
 packages. For the Terraform path, load `deploying-entities-terraform`. For
-the shared deploy semantics (idempotency, approval flow, format choice),
+the shared deploy semantics (idempotency, direct-write flow, format choice),
 load the parent `deploying-entities-as-code`.
 
 ## Directory layout
@@ -271,7 +271,7 @@ fianu console test policies ./envs/dev/policies/
 # Show what would deploy (dry run; SHA256-compare to server state)
 fianu console plan ./envs/dev --project <project> --repository <repo>
 
-# Apply changes (creates drafts + opens approval tickets)
+# Apply changes (writes each new/changed entity directly; no approval ticket)
 fianu console deploy ./envs/dev --project <project> --repository <repo>
 
 # Selective deploy
@@ -288,7 +288,7 @@ every file you don't need them.
 
 `--project` and `--repository` are **optional**: they tag deployed entities
 with a project / repository scope for organizing them and attributing the
-approval-ticket history:
+source of each deployed version:
 
 ```bash
 fianu console deploy ./envs/dev --project my-org --repository my-entities   # attributed
@@ -306,10 +306,10 @@ Pass them when you want the attribution; leave them off otherwise.
    - `payload`: JSON metadata (entity type, path, project, repository).
    - `file`: binary tar archive.
 3. Server's `BuildControlFromFiles` extracts the archive, constructs the
-   entity, runs the SHA256 idempotency check, then either drafts a new
-   version + opens an approval ticket or returns `action: "skipped"`.
+   entity, runs the SHA256 idempotency check, then either writes a new
+   version directly or returns `action: "skipped"`.
 
-Same endpoint, same idempotency, same approval flow as the Terraform path.
+Same endpoint, same idempotency, same direct-write flow as the Terraform path.
 See `deploying-entities-as-code` for the shared semantics.
 
 ## Test fixture format
@@ -351,11 +351,11 @@ the mapper self-contained.
 dev → qa → prod, run the command three times against
 `envs/dev`, `envs/qa`, `envs/prod`. Controls SHA-match across envs and
 return `action: "skipped"`; policies typically differ and create new
-drafts in each env.
+versions in each env.
 
 ## See also
 
-- `deploying-entities-as-code` — picking a format, idempotency, approval flow.
+- `deploying-entities-as-code` — picking a format, idempotency, direct-write flow.
 - `deploying-entities-terraform` — same entities, HCL surface.
 - `writing-rego-rules` — `rule.rego` authoring.
 - `writing-cel-expressions` — the CEL dialect for `criteria.expression` and index `source`.
