@@ -47,7 +47,7 @@ the server.
 | `policy` | ✅ | ✅ `fianu_policy` | Full parity. |
 | `policy_exception` | ✅ (exception template) | ✅ via `fianu_policy` with `type = "exception"` | Same wire shape; CLI and provider treat exception as a policy subtype. |
 | `gate` | ✅ (`type: "gate"`) | ✅ `fianu_gate` | Full parity. Inline policy + gate checks; the CLI auto-detects the type from the file's root `type` field. |
-| `index` | ✅ (`type: "index"`) | ✅ `fianu_index` | Reusable CEL asset-scope. The CLI deploy requires a server with the index deployer registered; against a server without it, an index deploy returns `deployer not registered for type index`. |
+| `index` | ✅ (`type: "index"`) | ✅ `fianu_index` | Reusable CEL asset-scope. The CLI deploy requires a server with the index deployer registered; against a server without it, an index deploy returns `no deployer registered for entity type: index`. |
 | `environment` | ❌ | ✅ `fianu_environment` | Use Terraform. The deploy endpoint has a deployer registered for it. |
 | `target` | ❌ | ✅ `fianu_target` | Use Terraform. The deploy endpoint has a deployer registered for it. |
 | `collection` | ❌ | ✅ `fianu_collection` | Use Terraform. The deploy endpoint has a deployer registered for it. |

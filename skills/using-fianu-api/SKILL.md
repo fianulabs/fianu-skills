@@ -36,7 +36,7 @@ wire-level contract for that fallback is in
 `references/api-index.md` lists every externally reachable route as
 `METHOD  PATH  DEST  AUTH`.
 
-**Grep it. Never read it whole** — it is ~130KB and will crowd out the actual
+**Grep it. Never read it whole** — it is ~140KB and will crowd out the actual
 investigation.
 
 ```bash
@@ -69,8 +69,8 @@ column on that same row is the callable form.**
 # working-with-entities documents `GET /controls/:entity_key/schemas`; calling
 # that directly 404s. Grep it, and the PATH column gives the callable route:
 grep 'controls/:entity_key/schemas' references/api-index.md
-# GET /api/entities/controls/:entity_key/schemas  /controls/:entity_key/schemas  console  feature:controls
-# GET /api/console/controls/:entity_key/schemas   /controls/:entity_key/schemas  console  feature:controls (alias)
+# GET /api/entities/controls/:entity_key/schemas  /controls/:entity_key/schemas  feature:controls
+# GET /api/console/controls/:entity_key/schemas   /controls/:entity_key/schemas  feature:controls (alias)
 ```
 
 Two rows, one DEST: the canonical PATH plus an alias. Either PATH works.
