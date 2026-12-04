@@ -88,6 +88,7 @@ See `working-with-evidence-plugins` for plugin selection.
 POST /create/control            → saves the entity directly
 POST /create/policy             → saves the entity directly
 POST /create/policy_exception   → saves the entity directly
+POST /create/controls/gates     → saves a gate directly
 POST /request/control           → saves a draft + opens an approval ticket
 POST /request/policy            → saves a draft + opens an approval ticket
 POST /request/policy_exception  → saves a draft + opens an approval ticket
@@ -101,7 +102,8 @@ PUT  /request/gate              → updates an existing entity: draft + approval
 Two distinct routes per type, not one:
 
 - `POST /create/<type>` persists the entity immediately. No approval ticket.
-  (`gate` has no `/create` route — every gate goes through `/request/gate`.)
+  (There is no `/create/gate`; a gate is saved directly at
+  `POST /create/controls/gates`, or goes through `/request/gate`.)
 - `POST /request/<type>` creates the entity in `draft` state and the
   platform automatically opens an approval ticket targeting it (the
   ticket's `targetEntityType` is `control`, `policy`, `policy_exception`,

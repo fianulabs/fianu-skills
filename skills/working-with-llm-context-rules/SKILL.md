@@ -23,7 +23,12 @@ rules during fact-only analysis violates that skill's contract.
 ```
 GET /pods/entities/{targetEntityId}?type=llm_context_rule    # List all LLM rules for entity
 GET /pods/entities/{targetEntityId}/llm_context_rule/{key}   # Get specific rule by key
+PUT /pods/entities/{targetEntityId}/llm_context_rule/{key}   # Create or update a rule; body {"content": "<markdown>"}
 ```
+
+The `type` and `key` come from the path. Only the owner or manager of the
+entity (or of its collection or domain) may write; use key `default` for the
+pod the platform's approval agent reads.
 
 The list endpoint returns metadata for all `llm_context_rule` pods attached
 to the entity. The single-key endpoint returns the full pod including its
