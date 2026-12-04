@@ -57,6 +57,7 @@ ticket activity. Higher-level workflows like `analyzing-tickets` and
 | `satisfiedAt` | timestamp | When condition was satisfied (null if pending) |
 | `satisfiedBy` | string | User sub who satisfied it (null if pending) |
 | `satisfiedByUser` | object | User info for the satisfier |
+| `approverDecisions` | array | Per-approver `user` and `decision` (`approve`, `decline`, `pending`); `stale` marks a decision from an earlier approval cycle |
 
 **Gotcha:** Approvers live inside `config.resolved_approvers`, NOT as a
 top-level field on the condition. The shape is:
@@ -97,12 +98,15 @@ none); the snake_case key exists only inside `config`.
 ```
 GET /tickets
   Query params: targetEntityId, targetEntityType, state (open|closed), result,
-                view (created|assigned|all, default created)
+                view (created|assigned|all, default created), limit, page
   Returns: Array of TicketReport with inline conditions
   Note: without view, only tickets the caller created are returned; use
         view=assigned to see tickets where the caller is a resolved approver.
+        view=all returns both and tags each ticket with a `relationship`
+        (`creator` or `approver`).
 
 GET /tickets/:uuid
+  (the ticket identifier is accepted in place of the uuid)
   Returns: Full TicketReport with all conditions
 
 GET /tickets/:uuid/activities
@@ -124,6 +128,8 @@ POST /tickets/:uuid/activities
     "body": "...",                  // Comment text (use this field, NOT "comment")
     "metadata": { ... }            // Optional JSONB for audit trail
   }
+  Returns: 201 { "message": "activity submitted" }
+  Note: only the ticket's creator or an administrator may post `cancel`.
 ```
 
 ## The actor convention
@@ -183,8 +189,8 @@ For each open ticket with no result:
 - Wait 2 seconds between tickets to avoid API overload.
 - If any ticket processing fails, log the error and continue to the next ticket.
 
-Follow cursor pagination, as the using-fianu-skills skill describes, when
-iterating over more tickets than fit in one page.
+When iterating over more tickets than fit in one page, page `GET /tickets`
+with `limit` and `page` (not a cursor).
 
 ## Edge cases
 
