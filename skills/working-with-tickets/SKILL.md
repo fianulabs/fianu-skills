@@ -32,6 +32,10 @@ ticket activity. Higher-level workflows like `analyzing-tickets` and
 | `targetEntityId` | string | Entity being approved |
 | `targetEntityType` | string | `control`, `policy`, `policy_exception`, `gate` |
 | `targetEntityPath` | string | Entity path (e.g. `security/sast`) |
+| `targetEntityVersion` | string | Version of the entity being approved |
+| `targetCategory` | string | Whether the target is an entity, an asset, or an access request |
+| `relationship` | string | In list reads, why the ticket is listed for the caller: `creator` or `approver` |
+| `approvalPlan` | object | Why these approvers were chosen (optional) |
 | `workflowDefinitionEntityId` | string | Workflow template reference |
 | `createdBy` | string | User sub who created the ticket |
 | `createdByUser` | object | User info (`username`, `email`, `firstName`, `lastName`) |
@@ -55,6 +59,7 @@ ticket activity. Higher-level workflows like `analyzing-tickets` and
 | `satisfiedAt` | timestamp | When condition was satisfied (null if pending) |
 | `satisfiedBy` | string | User sub who satisfied it (null if pending) |
 | `satisfiedByUser` | object | User info for the satisfier |
+| `approverDecisions` | array | Per-approver `user` and `decision` (`approve`, `decline`, `pending`); `stale` marks a decision from an earlier approval cycle |
 
 **Gotcha:** Approvers live inside `config.resolved_approvers`, NOT as a
 top-level field on the condition. The shape is:
@@ -94,8 +99,8 @@ none); the snake_case key exists only inside `config`.
 
 ```
 GET /tickets
-  Query params: targetEntityId, targetEntityType (repeatable), state (open|closed),
-                result, limit, page, view (created|assigned|all, default created)
+  Query params: targetEntityId, targetEntityType, state (open|closed), result,
+                view (created|assigned|all, default created), limit, page
   Returns: Array of TicketReport with inline conditions
   Note: without view, only tickets the caller created are returned; use
         view=assigned to see tickets where the caller is a resolved approver.
@@ -103,6 +108,7 @@ GET /tickets
         (`creator` or `approver`).
 
 GET /tickets/:uuid
+  (the ticket identifier is accepted in place of the uuid)
   Returns: Full TicketReport with all conditions
 
 GET /tickets/:uuid/activities
@@ -124,6 +130,8 @@ POST /tickets/:uuid/activities
     "body": "...",                  // Comment text (use this field, NOT "comment")
     "metadata": { ... }            // Optional JSONB for audit trail
   }
+  Returns: 201 { "message": "activity submitted" }
+  Note: only the ticket's creator or an administrator may post `cancel`.
 ```
 
 ## The actor convention
