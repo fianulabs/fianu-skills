@@ -21,21 +21,23 @@ identical `Control` / `Policy` / `Gate` rows and honour the same SHA256
 content-hash idempotency gate.
 
 Load this skill when an agent needs to author or apply entities from source.
-For the read side and the platform-API draft+approval-ticket flow, load
+For the read side and the platform-API write endpoints, load
 `working-with-entities` instead.
 
 ## What "deploy from source" means
 
 | Aspect | Source-deploy (this skill) | Platform-API write (`working-with-entities`) |
 |---|---|---|
-| Entrypoint | `POST /entities/artifacts/deploy` | `POST /create/control`, `POST /create/policy` |
+| Entrypoint | `POST /entities/artifacts/deploy` | `POST /create/<type>` (direct), `POST /request/<type>` (approval ticket) |
 | Author surface | YAML package or Terraform HCL in a repo | JSON body in a single HTTP call |
-| Idempotency | SHA256 content hash; unchanged input → server returns `action: "skipped"` | None — every POST opens a new approval ticket |
-| Approval flow | Draft → approval ticket → published (same as API path) | Draft → approval ticket → published |
+| Idempotency | SHA256 content hash; unchanged input → server returns `action: "skipped"` | None — every POST writes a new version |
+| Approval flow | None — writes the entity directly, like `/create/<type>` | `/create`: none; `/request`: draft → approval ticket → published |
 | Typical caller | CI pipeline, Terraform apply | Agent reacting to a ticket or framework ingestion |
 
-Both paths end up in the same `draft` state and the same approval-ticket
-flow. The difference is only in how the bytes get to the server.
+Both source-deploy paths write the entity directly, with no approval ticket,
+so a deploy lands as the active, published version unless the entity sets its
+own lifecycle. The difference between them is only in how the bytes get to
+the server.
 
 ## Supported entities (current)
 
@@ -125,11 +127,9 @@ For format-specific details, see:
 
    `--project` / `--repository` are optional attribution tags — `entities-as-code`
    passes them, `official-controls` omits them. See `deploying-entities-yaml`.
-5. **Approval ticket handling.** Deploy creates entities in `draft` state.
-   The platform opens an approval ticket targeting each new/changed
-   entity. See `working-with-entities` § Write endpoints (drafts + approval
-   tickets) for the lifecycle, and `managing-ticket-approvals` for
-   autonomous approval workflows.
+5. **No approval ticket.** Deploy writes each new/changed entity directly,
+   like `POST /create/<type>`; it opens no approval ticket. See
+   `working-with-entities` § Write endpoints for the `/request` path that does.
 
 ## Idempotency — what "unchanged" means
 
@@ -165,19 +165,12 @@ creating anything.
 
 ## Edge cases
 
-### Approval ticket not yet closed
-
-Deploy is asynchronous from approval. A second deploy of the same entity
-before the first ticket has been approved will succeed (creates a new
-draft) but produces a second approval ticket. To avoid ticket churn, wait
-for the first ticket to close, or coordinate via `managing-ticket-approvals`.
-
 ### Path rename
 
 Both formats treat the entity path as immutable. To rename, deploy a new
 entity at the new path and (separately) archive the old one. Terraform
 will mark the rename as a `forces replacement` plan; the CLI will create a
-second draft without touching the old entity.
+second entity without touching the old one.
 
 ### Drift between formats
 

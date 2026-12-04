@@ -370,10 +370,10 @@ manually.
    `X-Fianu-CI-System-Hash` header holding the SHA256 of the entity JSON.
    A plan-only run adds `?dryRun=true`.
 5. Server runs the SHA256 idempotency check. Unchanged input returns
-   `action: "skipped"`; changed input drafts a new version and opens an
-   approval ticket.
+   `action: "skipped"`; changed input writes a new version directly,
+   with no approval ticket.
 
-Same endpoint, same idempotency, same approval flow as the CLI path. See
+Same endpoint, same idempotency, same direct-write flow as the CLI path. See
 `deploying-entities-as-code` for the shared semantics.
 
 ## Import
@@ -393,7 +393,7 @@ carries its own `import.sh` example.
 
 ## See also
 
-- `deploying-entities-as-code` — picking a format, idempotency, approval flow.
+- `deploying-entities-as-code` — picking a format, idempotency, direct-write flow.
 - `deploying-entities-yaml` — same entities, on-disk YAML surface.
 - `working-with-indexes` — the runtime API for the `fianu_index` entity.
 - `writing-cel-expressions` — the CEL dialect used in index / policy / gate criteria.

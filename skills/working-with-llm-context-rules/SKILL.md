@@ -46,7 +46,9 @@ Order:
 
 The platform's own approval agent reads the pod under the key `default` and
 treats the parent control's pod as a fallback: it fetches the parent only when
-the target itself has no pod, and uses whichever pod it finds first.
+the target itself has no pod, and uses whichever pod it finds first. In autonomous mode (the ticket-created
+event path) it reads only the parent control's pod, and posts an advisory
+comment instead of deciding when the control has none.
 
 If neither the target nor its parent has a pod, the agent operates without
 explicit owner guidance.

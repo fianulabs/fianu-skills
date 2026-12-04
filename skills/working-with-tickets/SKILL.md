@@ -33,9 +33,7 @@ ticket activity. Higher-level workflows like `analyzing-tickets` and
 | `targetEntityType` | string | `control`, `policy`, `policy_exception`, `gate` |
 | `targetEntityPath` | string | Entity path (e.g. `security/sast`) |
 | `targetEntityVersion` | string | Version of the entity being approved |
-| `targetCategory` | string | Whether the target is an entity, an asset, or an access request |
-| `relationship` | string | In list reads, why the ticket is listed for the caller: `creator` or `approver` |
-| `approvalPlan` | object | Why these approvers were chosen (optional) |
+| `targetCategory` | string | Discriminator for what kind of target the ticket has (entity, asset, or access request) |
 | `workflowDefinitionEntityId` | string | Workflow template reference |
 | `createdBy` | string | User sub who created the ticket |
 | `createdByUser` | object | User info (`username`, `email`, `firstName`, `lastName`) |
