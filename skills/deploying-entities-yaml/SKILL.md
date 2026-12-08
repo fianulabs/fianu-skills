@@ -216,7 +216,7 @@ combine field `combineWith` (camelCase, per the server struct tag), not
   `source` is required.
 - CLI deploy of an index requires a server with the index deployer
   registered. Against a server without it, the
-  deploy returns `deployer not registered for type index`.
+  deploy returns `no deployer registered for entity type: index`.
 
 ## gate YAML — top-level shape
 

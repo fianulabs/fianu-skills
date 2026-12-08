@@ -30,7 +30,7 @@ ticket activity. Higher-level workflows like `analyzing-tickets` and
 | `state` | string | `open` or `closed` |
 | `result` | string | `approved`, `rejected`, `cancelled`, or empty (pending) |
 | `targetEntityId` | string | Entity being approved |
-| `targetEntityType` | string | `control`, `policy`, `policy_exception`, `gate` |
+| `targetEntityType` | string | Kind of entity, e.g. `control`, `policy`, `policy_exception`, `gate` (not a closed list) |
 | `targetEntityPath` | string | Entity path (e.g. `security/sast`) |
 | `targetEntityVersion` | string | Version of the entity being approved |
 | `targetCategory` | string | Discriminator for what kind of target the ticket has (entity, asset, or access request) |
@@ -47,7 +47,7 @@ ticket activity. Higher-level workflows like `analyzing-tickets` and
 | Field | Type | Description |
 |---|---|---|
 | `uuid` | string | Condition identifier |
-| `conditionType` | string | `approval`, `prerequisite`, `external_ticket`, `manual` |
+| `conditionType` | string | e.g. `approval`, `prerequisite`, `external_ticket`, `manual`, `gating`, `rule`; only `approval` conditions are decided by approvers |
 | `label` | string | Step label (e.g. "Manager Approval") |
 | `config` | object | JSONB config — contains `resolved_approvers` list and other settings |
 | `status` | string | `pending`, `satisfied`, `failed`, `waived`, `expired` |

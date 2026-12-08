@@ -40,8 +40,13 @@ The Fianu UI authors the cast form and persists it verbatim.
 | `.(string)` | text fields (the default; most asset fields are string) |
 | `.(list_string)` | list-of-string fields (labels, tags) |
 | `.(int64)` | integer fields |
-| `.(double)` | floating-point fields |
+| `.(list_int64)` | list-of-integer fields |
 | `.(bool)` | boolean fields |
+| `.(list_bool)` | list-of-boolean fields |
+
+In a policy criterion or index scope, `.(double)` and `.(int)` are refused
+("the rule evaluator cannot compile it"); use `.(string)`, `.(int64)` or
+`.(bool)`.
 
 - The asset being scoped is `$asset`. A per-type form `$<assetType>.<field>`
   (e.g. `$application.name`) addresses the lineage ancestor of that type, or
