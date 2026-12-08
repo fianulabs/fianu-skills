@@ -214,9 +214,9 @@ combine field `combineWith` (camelCase, per the server struct tag), not
   catch-all indexes by hand; the server maintains one per active asset type.
   `combineWith` defaults to `AND`, and at least one expression with a
   `source` is required.
-- CLI deploy of an index requires a server with the index deployer
-  registered. Against a server without it, the
-  deploy returns `no deployer registered for entity type: index`.
+- `POST /entities/artifacts/deploy` does not accept `index`: the request is
+  rejected as an unsupported entity type. Indexes are written through the
+  typed index API (see `working-with-indexes`).
 
 ## gate YAML — top-level shape
 
@@ -281,7 +281,8 @@ fianu console deploy ./envs/dev --gates
 ```
 
 The CLI dispatches each file to the right deployer from its root `type`,
-so controls, policies, exceptions, indexes, and gates deploy in one pass.
+so controls, policies, exceptions, and gates deploy in one pass (indexes are
+not accepted by the deploy endpoint; see the index section).
 The `--controls` / `--policies` / `--gates` flags are optional hints for
 the legacy format where the root `type` is ambiguous; with `type` set on
 every file you don't need them.
