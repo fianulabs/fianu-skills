@@ -56,8 +56,9 @@ POST   /entities/indexes/:key/refresh
 - `POST .../refresh` force-recomputes an index inline (admin-only) — use it to
   clear a `stale` or `error` state instead of waiting for the worker.
 
-Like other entities, writes enter as drafts and open an approval ticket — see
-`working-with-entities` for the draft → approval flow.
+`POST` and `PATCH` write the index directly as the active, published version —
+they open no approval ticket. `POST` always sets `kind` to `write`, whatever the
+body says.
 
 ## Preview — drafts vs. saved
 
@@ -86,7 +87,7 @@ An index is materialized asynchronously, so it carries a recompute state:
 
 `visibility` is `private` for the auto-created indexes that back inline
 policy/gate criteria, vs. named indexes authored from source. `kind` is
-server-controlled — the public deploy path forces user indexes to `write`;
+server-controlled — `POST /entities/indexes` forces user indexes to `write`;
 `default` (the per-asset-type catch-all) and `write-ahead` are reserved (see
 `deploying-entities-yaml`).
 
