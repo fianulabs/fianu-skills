@@ -113,5 +113,46 @@ class SizeLimitTest(unittest.TestCase):
         self.assertIn("skills/a/SKILL.md: 2 lines", result.stderr)
 
 
+class BoundedReadsTest(unittest.TestCase):
+    """Check 7: no skill pages an inventory route (assets, notes, releases) to the end."""
+
+    def test_a_skill_that_paginates_an_inventory_route_fails_and_names_the_line(self):
+        for call in ("fianu api assets --paginate",
+                     "fianu api /api/notes --paginate --jq '.[].uuid'",
+                     "fianu api evidence/notes?limit=100 --paginate",
+                     "fianu api releases --paginate",
+                     "fianu api assets/summaries -f limit=500 --paginate"):
+            body = "List them:\n\n```bash\n" + call + "\n```\n"
+            result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
+            out = result.stdout + result.stderr
+            self.assertNotEqual(result.returncode, 0, call + out)
+            self.assertIn("skills/a/SKILL.md:8", out, call)
+            self.assertIn("inventory route", out, call)
+
+    def test_a_reference_file_is_checked_too(self):
+        result = run_validate(tree({
+            "skills/a/SKILL.md": SKILL.format(name="a", body="See references/reads.md."),
+            "skills/a/references/reads.md": "# Reads\n\nfianu api assets --paginate\n",
+        }))
+        out = result.stdout + result.stderr
+        self.assertNotEqual(result.returncode, 0, out)
+        self.assertIn("skills/a/references/reads.md:3", out)
+
+    def test_a_work_queue_and_a_bounded_asset_read_pass(self):
+        body = ("fianu api tickets --paginate\n"
+                "fianu api assets -f limit=50\n"
+                "fianu api assets/abc-123/gates --paginate\n"
+                "Never add --paginate to a call on an inventory route: assets, notes, releases.\n")
+        result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_the_vendored_provider_docs_are_not_checked(self):
+        result = run_validate(tree({
+            "skills/a/SKILL.md": SKILL.format(name="a", body="x"),
+            "skills/a/references/provider-docs/data.md": "fianu api assets --paginate\n",
+        }))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()

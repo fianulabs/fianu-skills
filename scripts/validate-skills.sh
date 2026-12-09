@@ -10,6 +10,8 @@
 #      to an existing skills/<name>/SKILL.md.
 #
 #   6. Public-leak denylist over every tracked file.
+#   7. Bounded reads: no skill file shows `fianu api <inventory route> --paginate`
+#      (assets, notes, releases). Filter, count or read one page instead.
 #
 # Exits non-zero on any violation.
 #
@@ -213,6 +215,20 @@ leak_hits="$(printf '%s\n' $files | xargs grep -nIE -- "$LEAKS" 2>/dev/null || t
 if [ -n "$leak_hits" ]; then
     echo "FAIL: internal references in the public repo:" >&2
     printf '%s\n' "$leak_hits" >&2
+    FAIL=1
+fi
+
+# --- Check 7: bounded reads ---
+# An inventory route grows with the tenant: assets, notes and releases. A skill
+# that follows its pages to the end puts every row in the model's context. So
+# no skill file may show `fianu api <inventory route> ... --paginate`. A work
+# queue (tickets) may. The vendored provider docs are not ours to change.
+INVENTORY='(assets|assets/summaries|releases|notes|evidence/notes)'
+paged="$(grep -rnE --include='*.md' "fianu api +/?(api/)?$INVENTORY([ ?]|\$)" skills 2>/dev/null \
+    | grep -v '/references/provider-docs/' | grep -e '--paginate' || true)"
+if [ -n "$paged" ]; then
+    echo "FAIL: --paginate on an inventory route. Filter the read, ask for a count, or read one page:" >&2
+    printf '%s\n' "$paged" >&2
     FAIL=1
 fi
 

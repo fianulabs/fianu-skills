@@ -76,5 +76,22 @@ List endpoints page with `limit` and `page` query parameters:
 GET /tickets?limit=50&page=2
 ```
 
-Keep requesting the next `page` until a page comes back short or empty. Skills MUST follow
-pagination when iterating (e.g. the `analyzing-tickets` queue loop).
+Follow the pages to the end only for a work queue that you process item by item, such as
+the `analyzing-tickets` queue loop. There, keep requesting the next `page` until a page
+comes back short or empty.
+
+## Bounded reads
+
+Size a read by the question, not by the tenant. The inventory routes (`assets`,
+`assets/summaries`, `releases`, `notes`, `evidence/notes`) grow with the tenant. A large
+tenant holds tens of thousands of rows, and every row that you page through lands in your
+context.
+
+- To find one asset, release or note, filter the read and take one small page (`limit`).
+  If more than one row matches, show the matches and ask which one is meant.
+- To answer "how many", use the Fianu MCP tools when they are present: they return counts
+  and totals. With `fianu api`, narrow the read with the route's filters first, and say so
+  when an answer covers only the first page.
+- Do not follow the pages of an inventory route to the end, and do not add `--paginate` to
+  a call on one. An answer built from every row is slow, costs tokens, and fails outright
+  on a large tenant.
