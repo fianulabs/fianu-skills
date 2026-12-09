@@ -43,4 +43,4 @@ ingestion outcome.
 1. Generate the report after Steps 1–5 of the workflow.
 2. Present to a human. Halt — do NOT proceed to create drafts.
 3. Once approved, iterate the **New Controls to Create** rows and call
-   `POST /create/control` and `POST /create/policy` per row.
+   `POST /request/control` and `POST /request/policy` per row.

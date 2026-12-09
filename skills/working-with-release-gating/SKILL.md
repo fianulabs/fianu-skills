@@ -47,13 +47,16 @@ alone (annotations excuse a non-pass).
 ## Gate attestation summary
 
 ```
-GET /gates/:gate_id/attestations/summary?limit=&orderBy=&page=&from=&to=&query=&result=&status=&entityVersion=
+GET /gates/:gate_id/attestations/summary?limit=&orderBy=&page=&offset=&from=&to=&query=&result=&status=&entityVersion=&commit=&series_id=&asset=&branch=&isAnnotated=&isException=
 ```
 
 Returns the gate's attestation roll-up — paged records each carrying a
-`result` and `status`. Filters: `result` (e.g. `pass`, `fail`), `status`
-(e.g. `error`), `from` / `to` (RFC3339), `query`, and `entityVersion` to scope
-to a specific gate version. The response is either a bare array (legacy) or an
+`result` and `status`. Filters: `result` (e.g. `pass`, `fail`; repeatable),
+`status` (e.g. `error`), `from` / `to` (RFC3339), `query`, `entityVersion` to
+scope to a specific gate version, `commit`, `series_id`, `asset` (asset UUID),
+`branch`, and `isAnnotated` / `isException`. `limit` defaults to 100 and `page`
+to 1; `offset` overrides the page offset. Rows are filtered to the assets the
+caller may read, so a caller with no grants gets an empty array. The response is either a bare array (legacy) or an
 `{ items, pagination }` envelope. The `result` / `status` values are the
 attestation vocabulary owned by `working-with-attestations`.
 
@@ -75,7 +78,7 @@ GET  /evidence/assets/release/:uuid/links/snapshot
 | `POST /releases` | Create a release (a versioned bundle of assets to gate). |
 | `GET /assets/releases/:uuid/status` | The release's lifecycle state and approval. Returns `releaseUuid`, `identifier`, `status` (the release's lifecycle status property, capitalized, e.g. `Pending`, `Approved`, `Released`), `approvalState`, optional `approvalResult`, and the release's approval `tickets`. It does not return per-gate results — use the gate evaluation endpoints for those. |
 | `PATCH /assets/releases/:uuid/status` | Move the release to another status. Body `{ "status": "..." }`; returns the updated status response. Release owners can transition freely; application owners who are resolved approvers on the release's ticket are limited by the ticket's state and result; anyone else is refused. Cancel and reject close the approval ticket; moving back to pending reopens it. |
-| `PATCH /assets/releases/:uuid` | Batch-update a release in one transaction: optional `status`, `jiraVersions` (fix-version assets to attach) and `jiraIssues` (issue property upserts). All-or-nothing; returns per-item `applied` flags. |
+| `PATCH /assets/releases/:uuid` | Batch-update a release in one transaction: optional `status`, `baseRepository` (UUID of the one repository asset the release belongs to; an empty string clears it, omitting it keeps it), `jiraVersions` (fix-version assets to attach) and `jiraIssues` (issue property upserts). All-or-nothing; returns `status: "ok"`, per-release `statusApplied` / `baseRepositoryApplied` / `graphResynced` flags and per-item `applied` flags. A release's repository is set only here or at creation, and gating uses it to decide which releases cover a deployment. |
 | `POST …/evidence/scan` | Trigger evidence collection for the release (the release uuid or identifier). |
 | `POST …/evidence/resync` | Re-pull evidence (e.g. after a late attestation lands). |
 | `POST …/evidence/modifiers` | Apply evidence modifiers (overrides / annotations) to the release. |

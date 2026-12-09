@@ -35,8 +35,8 @@ POST /entities/indexes/:key/refresh
 | Endpoint | Use |
 |---|---|
 | `GET /entities/indexes` | List/filter indexes. Filters: `entityStatus` (`active` \| `archived`), `recomputeStatus` (`current` \| `stale` \| `computing` \| `error`), `assetTypePath`, `indexType`, `includeArchived`. The list shows only public indexes by default; pass `visibility=` to narrow to one value or `includeHidden=true` to include the private ones. |
-| `GET /entities/indexes/:key` | Fetch one (with its compute state). `:key` is a UUID **or** a path — the backend routes on `IsValidUUID`, so forward the segment unchanged. |
-| `GET /entities/indexes/:key/members` | The assets the worker has matched to this index (paged). |
+| `GET /entities/indexes/:key` | Fetch one (with its compute state). `:key` is a UUID **or** a path — the backend routes on `IsValidUUID`, so forward the segment unchanged. Resolves active, public indexes only by default: an archived index needs `includeArchived=true` (or `status=`), a private one `includeHidden=true`, and a pending or rejected version `includeRejected=true`; otherwise it answers 404. |
+| `GET /entities/indexes/:key/members` | The assets the worker has matched to this index (paged). Takes the same `includeArchived` / `includeHidden` switches. |
 | `GET /entities/indexes/:key/examine` | Ops-triage detail. **Not** part of the user-facing surface — use only for debugging. |
 | `POST /entities/indexes/:key/refresh` | Force an inline recompute of the index; use to clear a stuck `error` state and surface the underlying error. |
 
@@ -52,7 +52,8 @@ POST   /entities/indexes/:key/refresh
 - `POST` body is the StandardEntity envelope (the same shape the entity
   mappers produce). `POST` and `PATCH` return the bare index with its compute
   state, the same shape as `GET /entities/indexes/:key`.
-- `DELETE` is a **soft-delete / archive**, not a hard delete.
+- `DELETE` is a **soft-delete / archive**, not a hard delete; it answers
+  `{ "status": "archived" }`, or 404 when no index exists at that key.
 - `POST .../refresh` force-recomputes an index inline (admin-only) — use it to
   clear a `stale` or `error` state instead of waiting for the worker.
 
