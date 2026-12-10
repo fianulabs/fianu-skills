@@ -223,8 +223,11 @@ fi
 # that follows its pages to the end puts every row in the model's context. So
 # no skill file may show `fianu api <inventory route> ... --paginate`. A work
 # queue (tickets) may. The vendored provider docs are not ours to change.
+# Only the command itself counts: it ends at a backtick, a pipe, a semicolon,
+# a comment or an ampersand, so a note after it ("never add --paginate") does
+# not fail the check.
 INVENTORY='(assets|assets/summaries|releases|notes|evidence/notes)'
-paged="$(grep -rnE --include='*.md' "fianu api +/?(api/)?$INVENTORY([ ?]|\$)" skills 2>/dev/null \
+paged="$(grep -rnoE --include='*.md' "fianu api +/?(api/)?$INVENTORY([ ?][^\`|;#&]*)?" skills 2>/dev/null \
     | grep -v '/references/provider-docs/' | grep -e '--paginate' || true)"
 if [ -n "$paged" ]; then
     echo "FAIL: --paginate on an inventory route. Filter the read, ask for a count, or read one page:" >&2

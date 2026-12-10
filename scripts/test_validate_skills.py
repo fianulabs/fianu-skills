@@ -146,6 +146,22 @@ class BoundedReadsTest(unittest.TestCase):
         result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
+    def test_a_bounded_read_with_a_note_about_paginate_on_its_line_passes(self):
+        body = ("`fianu api assets -f limit=50` reads one page: never add `--paginate` to it.\n"
+                "fianu api notes -f limit=20 | jq length  # no --paginate\n"
+                "| `fianu api assets -f name=web` | one asset, never --paginate |\n"
+                "fianu api releases -f limit=10; echo use --paginate on tickets only\n")
+        result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_paginate_inside_the_command_still_fails_before_a_pipe_or_in_backticks(self):
+        for line in ("fianu api assets -f limit=50 --paginate | jq .",
+                     "Do not run `fianu api notes --paginate` on a tenant.",
+                     "| `fianu api releases --paginate` | every release |"):
+            body = "Text:\n\n" + line + "\n"
+            result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
+            self.assertNotEqual(result.returncode, 0, line + result.stdout + result.stderr)
+
     def test_the_vendored_provider_docs_are_not_checked(self):
         result = run_validate(tree({
             "skills/a/SKILL.md": SKILL.format(name="a", body="x"),
