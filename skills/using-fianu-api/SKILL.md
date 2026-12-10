@@ -101,7 +101,7 @@ Pass the path **without** `/api` — it is prepended for you.
 
 ```bash
 fianu api tickets                                  # GET is the default
-fianu api tickets -f status=open -f limit=50       # non-body method: fields become query params
+fianu api tickets -X GET -f status=open -f limit=50   # -X GET: the fields become query params
 fianu api tickets --paginate                       # follow Link rel=next to exhaustion
 fianu api tickets/abc-123 --jq '.conditions[].name'
 fianu api tickets/abc-123 -i                       # include status line + response headers
@@ -110,7 +110,8 @@ fianu api tickets/abc-123 -i                       # include status line + respo
 `--paginate` is for a work queue such as tickets. Do not add it to a call on an inventory
 route (`assets`, `assets/summaries`, `releases`, `notes`, `evidence/notes`): those lists
 grow with the tenant, and every row lands in your context. Filter the read and take one
-page with `-f limit=<n>`. The rule and the reasons are under "Bounded reads" in
+page with `-X GET -f limit=<n>`. Without `-X GET`, a field makes the call a POST (see
+Writes), which on `assets` or `releases` is the create route. The rule and the reasons are under "Bounded reads" in
 `skills/using-fianu-skills/references/api-conventions.md`.
 
 ### Writes

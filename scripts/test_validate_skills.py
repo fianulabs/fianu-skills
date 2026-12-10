@@ -140,19 +140,19 @@ class BoundedReadsTest(unittest.TestCase):
 
     def test_a_work_queue_and_a_bounded_asset_read_pass(self):
         body = ("fianu api tickets --paginate\n"
-                "fianu api assets -f limit=50\n"
+                "fianu api assets -X GET -f limit=50\n"
                 "fianu api assets/abc-123/gates --paginate\n"
                 "Never add --paginate to a call on an inventory route: assets, notes, releases.\n")
         result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_a_bounded_read_with_a_note_about_paginate_on_its_line_passes(self):
-        body = ("`fianu api assets -f limit=50` reads one page: never add `--paginate` to it.\n"
-                "fianu api notes -f limit=20 | jq length  # no --paginate\n"
-                "| `fianu api assets -f name=web` | one asset, never --paginate |\n"
-                "fianu api releases -f limit=10; echo use --paginate on tickets only\n"
-                "fianu api assets --jq '.[] | .name' -f limit=5 && echo never --paginate\n"
-                "fianu api assets -f limit=5 & echo no --paginate\n")
+        body = ("`fianu api assets -X GET -f limit=50` reads one page: never add `--paginate` to it.\n"
+                "fianu api notes -X GET -f limit=20 | jq length  # no --paginate\n"
+                "| `fianu api assets -X GET -f name=web` | one asset, never --paginate |\n"
+                "fianu api releases -X GET -f limit=10; echo use --paginate on tickets only\n"
+                "fianu api assets --jq '.[] | .name' -X GET -f limit=5 && echo never --paginate\n"
+                "fianu api assets -X GET -f limit=5 & echo no --paginate\n")
         result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
@@ -167,6 +167,28 @@ class BoundedReadsTest(unittest.TestCase):
             body = "Text:\n\n" + line + "\n"
             result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
             self.assertNotEqual(result.returncode, 0, line + result.stdout + result.stderr)
+
+    def test_a_field_on_an_inventory_read_without_get_fails(self):
+        # -f, -F or --input makes the CLI send a POST unless -X says otherwise:
+        # POST /api/assets is the create route, not a page of assets.
+        for call in ("fianu api assets -f limit=50",
+                     "fianu api releases -F limit=10 --jq '.[].name'",
+                     "fianu api notes --input q.json",
+                     "`fianu api assets -f name=web` reads one asset."):
+            body = "Read:\n\n" + call + "\n"
+            result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
+            out = result.stdout + result.stderr
+            self.assertNotEqual(result.returncode, 0, call + out)
+            self.assertIn("-X GET", out, call)
+
+    def test_an_inventory_read_with_get_or_a_query_string_passes(self):
+        body = ("fianu api assets -X GET -f limit=50\n"
+                "fianu api releases --request GET -F limit=10\n"
+                "fianu api assets?limit=50\n"
+                "fianu api tickets -f status=open\n"
+                "fianu api assets/abc-123/properties -f key=x\n")
+        result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_vendored_provider_docs_are_not_checked(self):
         result = run_validate(tree({

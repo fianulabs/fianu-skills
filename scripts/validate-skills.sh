@@ -230,11 +230,23 @@ fi
 # an & inside a word (a query string) stay part of the command.
 INVENTORY='(assets|assets/summaries|releases|notes|evidence/notes)'
 ARGS="([^\`'\"|;#& ]|[^\`'\"|;#& ]#|&[^\`'\"|;#& ]| |'[^']*'|\"[^\"]*\")*"
-paged="$(grep -rnoE --include='*.md' "fianu api +/?(api/)?$INVENTORY([ ?]$ARGS)?" skills 2>/dev/null \
-    | grep -v '/references/provider-docs/' | grep -e '--paginate' || true)"
+calls="$(grep -rnoE --include='*.md' "fianu api +/?(api/)?$INVENTORY([ ?]$ARGS)?" skills 2>/dev/null \
+    | grep -v '/references/provider-docs/' || true)"
+paged="$(printf '%s\n' "$calls" | grep -e '--paginate' || true)"
 if [ -n "$paged" ]; then
     echo "FAIL: --paginate on an inventory route. Filter the read, ask for a count, or read one page:" >&2
     printf '%s\n' "$paged" >&2
+    FAIL=1
+fi
+# A field (-f, -F) or --input makes the CLI send a POST unless -X names the
+# method: on an inventory route that is the create route, not a read. A read
+# with fields says -X GET, or puts them in the query string.
+posted="$(printf '%s\n' "$calls" \
+    | grep -E ' (-f|-F|--raw-field|--field|--input)( |=)' \
+    | grep -vE ' (-X ?|--request[ =])GET( |$)' || true)"
+if [ -n "$posted" ]; then
+    echo "FAIL: a field on an inventory route sends a POST. Add -X GET, or put the fields in the query string:" >&2
+    printf '%s\n' "$posted" >&2
     FAIL=1
 fi
 
