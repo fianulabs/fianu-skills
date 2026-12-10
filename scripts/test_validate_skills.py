@@ -150,12 +150,18 @@ class BoundedReadsTest(unittest.TestCase):
         body = ("`fianu api assets -f limit=50` reads one page: never add `--paginate` to it.\n"
                 "fianu api notes -f limit=20 | jq length  # no --paginate\n"
                 "| `fianu api assets -f name=web` | one asset, never --paginate |\n"
-                "fianu api releases -f limit=10; echo use --paginate on tickets only\n")
+                "fianu api releases -f limit=10; echo use --paginate on tickets only\n"
+                "fianu api assets --jq '.[] | .name' -f limit=5 && echo never --paginate\n"
+                "fianu api assets -f limit=5 & echo no --paginate\n")
         result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_paginate_inside_the_command_still_fails_before_a_pipe_or_in_backticks(self):
         for line in ("fianu api assets -f limit=50 --paginate | jq .",
+                     "fianu api assets --jq '.[] | .name' --paginate",
+                     'fianu api notes --jq ".[] | .uuid" --paginate',
+                     "fianu api assets?assetType=repository&limit=100 --paginate",
+                     "fianu api notes -f q=a#b --paginate",
                      "Do not run `fianu api notes --paginate` on a tenant.",
                      "| `fianu api releases --paginate` | every release |"):
             body = "Text:\n\n" + line + "\n"
