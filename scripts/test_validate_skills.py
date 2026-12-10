@@ -186,7 +186,13 @@ class BoundedReadsTest(unittest.TestCase):
                 "fianu api releases --request GET -F limit=10\n"
                 "fianu api assets?limit=50\n"
                 "fianu api tickets -f status=open\n"
-                "fianu api assets/abc-123/properties -f key=x\n")
+                "fianu api assets/abc-123/properties -f key=x\n"
+                "fianu api assets -X get -f limit=5\n"
+                "fianu api notes -X=GET -f limit=5\n"
+                "fianu api assets -XGET -f limit=5\n"
+                "fianu api releases --request=GET -f limit=5\n"
+                "fianu api releases -X POST -F name=v2 -F version=2\n"
+                "fianu api assets?limit=5 --jq '.[] | select(.name | test(\" -f \"))'\n")
         result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

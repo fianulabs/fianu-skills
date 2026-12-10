@@ -240,10 +240,12 @@ if [ -n "$paged" ]; then
 fi
 # A field (-f, -F) or --input makes the CLI send a POST unless -X names the
 # method: on an inventory route that is the create route, not a read. A read
-# with fields says -X GET, or puts them in the query string.
+# with fields says -X GET, or puts them in the query string. A call that
+# names a method chose it. Quoted text (a --jq filter) is not a flag.
 posted="$(printf '%s\n' "$calls" \
+    | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" \
     | grep -E ' (-f|-F|--raw-field|--field|--input)( |=)' \
-    | grep -vE ' (-X ?|--request[ =])GET( |$)' || true)"
+    | grep -vE ' (-X ?=?|--request[ =])[A-Za-z]' || true)"
 if [ -n "$posted" ]; then
     echo "FAIL: a field on an inventory route sends a POST. Add -X GET, or put the fields in the query string:" >&2
     printf '%s\n' "$posted" >&2
