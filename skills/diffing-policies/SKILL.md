@@ -62,7 +62,9 @@ example `policy`. The response has `status` (`identical` or `different`),
 (`added`, `removed`, or `modified`), `base`, and `head`. A whole added or
 removed array element collapses into one change at the element's path.
 `baseDetail` and `headDetail` carry the resolved details the diff was
-computed from. The endpoint does not classify direction; apply the
+computed from. When the base ref is a control and the head ref is a policy
+(or exception), the base side is the control's computed standard policy, so
+the diff shows how the policy departs from it. The endpoint does not classify direction; apply the
 classification below to its `changes[]` or to the two details.
 
 ## Variation-aware diffing
