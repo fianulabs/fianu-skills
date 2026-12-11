@@ -230,7 +230,10 @@ fi
 # an & inside a word (a query string) stay part of the command.
 INVENTORY='(assets|assets/summaries|releases|notes|evidence/notes)'
 ARGS="([^\`'\"|;#& ]|[^\`'\"|;#& ]#|&[^\`'\"|;#& ]| |'[^']*'|\"[^\"]*\")*"
-calls="$(grep -rnoE --include='*.md' "fianu api +/?(api/)?$INVENTORY([ ?]$ARGS)?" skills 2>/dev/null \
+# The endpoint can be quoted, as a shell needs for a query string.
+ROUTE="/?(api/)?$INVENTORY"
+QUOTED="'$ROUTE(\\?[^']*)?'( $ARGS)?|\"$ROUTE(\\?[^\"]*)?\"( $ARGS)?"
+calls="$(grep -rnoE --include='*.md' "fianu api +($ROUTE([ ?]$ARGS)?|$QUOTED)" skills 2>/dev/null \
     | grep -v '/references/provider-docs/' || true)"
 paged="$(printf '%s\n' "$calls" | grep -e '--paginate' || true)"
 if [ -n "$paged" ]; then

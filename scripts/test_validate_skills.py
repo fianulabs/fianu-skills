@@ -158,6 +158,9 @@ class BoundedReadsTest(unittest.TestCase):
 
     def test_paginate_inside_the_command_still_fails_before_a_pipe_or_in_backticks(self):
         for line in ("fianu api assets -f limit=50 --paginate | jq .",
+                     "fianu api 'assets?limit=50' --paginate",
+                     'fianu api "/api/notes?limit=5&q=a" --paginate',
+                     "fianu api 'assets' -X GET -f limit=5 --paginate",
                      "fianu api assets --jq '.[] | .name' --paginate",
                      'fianu api notes --jq ".[] | .uuid" --paginate',
                      "fianu api assets?assetType=repository&limit=100 --paginate",
@@ -174,6 +177,7 @@ class BoundedReadsTest(unittest.TestCase):
         for call in ("fianu api assets -f limit=50",
                      "fianu api releases -F limit=10 --jq '.[].name'",
                      "fianu api notes --input q.json",
+                     "fianu api 'assets?limit=5' -f name=web",
                      "`fianu api assets -f name=web` reads one asset."):
             body = "Read:\n\n" + call + "\n"
             result = run_validate(tree({"skills/a/SKILL.md": SKILL.format(name="a", body=body)}))
@@ -185,6 +189,8 @@ class BoundedReadsTest(unittest.TestCase):
         body = ("fianu api assets -X GET -f limit=50\n"
                 "fianu api releases --request GET -F limit=10\n"
                 "fianu api assets?limit=50\n"
+                "fianu api 'assets?limit=50' | jq length  # never --paginate\n"
+                "fianu api 'assets?limit=5' -X GET -f name=web\n"
                 "fianu api tickets -f status=open\n"
                 "fianu api assets/abc-123/properties -f key=x\n"
                 "fianu api assets -X get -f limit=5\n"

@@ -89,7 +89,8 @@ context.
 
 - To find one asset, release or note, filter the read and take one small page (`limit`).
   With `fianu api`, send the filters as query parameters: `-X GET -f limit=50`, or
-  `assets?limit=50`. A field without `-X GET` makes the call a POST.
+  `fianu api 'assets?limit=50'`, quoted because a shell reads `?` and `&`. A field
+  without `-X GET` makes the call a POST.
   If more than one row matches, show the matches and ask which one is meant.
 - To answer "how many", use the Fianu MCP tools when they are present: they return counts
   and totals. With `fianu api`, narrow the read with the route's filters first, and say so
