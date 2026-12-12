@@ -1,6 +1,6 @@
 ---
 name: parsing-framework-documents
-description: Use when ingesting a compliance framework document (Excel, CSV, structured text/PDF) to extract requirements. Covers expected columns, keyword extraction, and classification (automated / manual-attestation / hybrid / informational) with confidence scoring.
+description: Use when ingesting a compliance framework document (Excel, CSV, structured text/PDF) to extract requirements. Covers expected columns, keyword extraction, and classification (automated / manual / hybrid / informational) with confidence scoring.
 ---
 
 # Parsing Framework Documents
@@ -70,8 +70,8 @@ For each requirement, classify by automation feasibility:
 
 | Category | Description | Downstream action |
 |---|---|---|
-| `automated-evidence` | Can be fully evaluated by a plugin + Rego rule. | Design a control. |
-| `manual-attestation` | Requires human-provided evidence. | Design a control with evidence submission enabled; submit evidence via `working-with-attestations`. |
+| `automated` | Can be fully evaluated by a plugin + Rego rule. | Design a control. |
+| `manual` | Requires human-provided evidence. | Design a control with evidence submission enabled; submit evidence via `working-with-attestations`. |
 | `hybrid` | Automated check + manual sign-off. | Design control + note the manual component. |
 | `informational` | Documentation-only; no evaluation. | Note in report; do not design a control. |
 
@@ -79,13 +79,13 @@ For each requirement, classify by automation feasibility:
 
 | Signal | Points to |
 |---|---|
-| Contains measurable metric (count, percentage, score, rating) | `automated-evidence` |
-| References specific tool output (scan results, test coverage) | `automated-evidence` |
-| "Shall"/"must" + measurable criteria | `automated-evidence` |
-| References a process or procedure (review, training, approval) | `manual-attestation` or `hybrid` |
-| Requires human judgment (risk assessment, design review) | `manual-attestation` |
+| Contains measurable metric (count, percentage, score, rating) | `automated` |
+| References specific tool output (scan results, test coverage) | `automated` |
+| "Shall"/"must" + measurable criteria | `automated` |
+| References a process or procedure (review, training, approval) | `manual` or `hybrid` |
+| Requires human judgment (risk assessment, design review) | `manual` |
 | Documentation requirement (maintain a policy, document procedures) | `informational` |
-| "Verify that" + automated tool action | `automated-evidence` |
+| "Verify that" + automated tool action | `automated` |
 | "Verify that" + human action | `hybrid` |
 
 ## Classification confidence
@@ -111,7 +111,7 @@ Flag low-confidence extractions in the output.
 
 If a requirement is too vague to classify:
 
-- Mark as `manual-attestation` with confidence < 0.50.
+- Mark as `manual` with confidence < 0.50.
 - Flag for human review with the note "Too vague for automated mapping."
 
 ### Overlapping requirements
@@ -127,4 +127,4 @@ If multiple framework requirements describe the same control (e.g.
 
 - `matching-existing-controls` — next step after parsing.
 - `converting-frameworks-to-controls` — orchestrates the full ingestion.
-- `working-with-attestations` — submitting evidence for `manual-attestation` requirements.
+- `working-with-attestations` — submitting evidence for `manual` requirements.

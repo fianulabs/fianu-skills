@@ -47,7 +47,7 @@ section of the report.
 
 ### 3. Match against existing controls
 
-Via `matching-existing-controls`. For each `automated-evidence` / `hybrid`
+Via `matching-existing-controls`. For each `automated` / `hybrid`
 requirement, search active published controls. Score, threshold,
 categorize.
 
@@ -77,7 +77,7 @@ See `references/report-template.md`. Sections:
 - **New Controls to Create** — designed by step 4.
 - **Requires Human Review** — possible matches (0.50 – 0.79) and
   low-classification-confidence rows (< 0.80).
-- **No Automated Path** — manual-attestation and informational requirements.
+- **No Automated Path** — manual and informational requirements.
 
 ### 6. Human review — HALT
 
@@ -125,7 +125,7 @@ extraction; flag low-confidence rows.
 
 ### Requirement too vague
 
-Classify as `manual-attestation` with confidence < 0.50; flag for
+Classify as `manual` with confidence < 0.50; flag for
 human review with "too vague" note.
 
 ### No matching plugin
