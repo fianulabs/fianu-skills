@@ -101,11 +101,18 @@ Pass the path **without** `/api` — it is prepended for you.
 
 ```bash
 fianu api tickets                                  # GET is the default
-fianu api tickets -f status=open -f limit=50       # non-body method: fields become query params
+fianu api tickets -X GET -f status=open -f limit=50   # -X GET: the fields become query params
 fianu api tickets --paginate                       # follow Link rel=next to exhaustion
 fianu api tickets/abc-123 --jq '.conditions[].name'
 fianu api tickets/abc-123 -i                       # include status line + response headers
 ```
+
+`--paginate` is for a work queue such as tickets. Do not add it to a call on an inventory
+route (`assets`, `assets/summaries`, `releases`, `notes`, `evidence/notes`): those lists
+grow with the tenant, and every row lands in your context. Filter the read and take one
+page with `-X GET -f limit=<n>`. Without `-X GET`, a field makes the call a POST (see
+Writes), which on `assets` or `releases` is the create route. The rule and the reasons are under "Bounded reads" in
+`skills/using-fianu-skills/references/api-conventions.md`.
 
 ### Writes
 
@@ -134,7 +141,7 @@ file (`@-` reads stdin). Use `-F` whenever the server expects a non-string.
 | `-F, --field` | Same, but typed (bool / null / int / `@file`). Repeatable. |
 | `--input` | Read the raw body from a file path; `-` reads stdin. |
 | `-H, --header` | `KEY:VALUE`. Repeatable. `Content-Type: application/json` is set for you when there is a body. |
-| `--paginate` | Follow `Link rel=next` until exhausted. Capped; a warning goes to stderr if the cap is hit. |
+| `--paginate` | Follow `Link rel=next` until exhausted. Capped; a warning goes to stderr if the cap is hit. For a work queue such as tickets, not for an inventory route (see Reads). |
 | `-q, --jq` | Filter the JSON response with a jq expression. Mutually exclusive with `--template`. |
 | `-t, --template` | Format the JSON response with a Go template. |
 | `-i, --include` | Print the status line and headers before the body. |
