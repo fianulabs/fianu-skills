@@ -57,7 +57,7 @@ ticket activity. Higher-level workflows like `analyzing-tickets` and
 | `satisfiedAt` | timestamp | When condition was satisfied (null if pending) |
 | `satisfiedBy` | string | User sub who satisfied it (null if pending) |
 | `satisfiedByUser` | object | User info for the satisfier |
-| `approverDecisions` | array | Per-approver `user` and `decision` (`approve`, `decline`, `pending`); `stale` marks a decision from an earlier approval cycle |
+| `approverDecisions` | array | Per-approver `user` and `decision` (`approve`, `deny`, `pending`); `stale` marks a decision from an earlier approval cycle |
 
 **Gotcha:** Approvers live inside `config.resolved_approvers`, NOT as a
 top-level field on the condition. The shape is:

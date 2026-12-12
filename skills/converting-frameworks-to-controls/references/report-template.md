@@ -34,7 +34,7 @@ ingestion outcome.
 ## No Automated Path (Manual/Informational)
 | Requirement | Classification | Recommendation |
 |------------|---------------|----------------|
-| CC-10.1 | manual-attestation | Create API-sourced control for manual upload |
+| CC-10.1 | manual | Create API-sourced control for manual upload |
 | CC-10.2 | informational | Document in governance collection |
 ```
 

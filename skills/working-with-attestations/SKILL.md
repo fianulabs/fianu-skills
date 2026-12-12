@@ -64,6 +64,7 @@ GET /notes/attestations/:uuid/meta
 GET /assets/:asset/controls/:control/meta
 GET /notes/:uuid?format=raw
 GET /notes/:uuid/chain
+GET /notes/:uuid/history
 ```
 
 | Endpoint | Returns |
@@ -74,6 +75,7 @@ GET /notes/:uuid/chain
 | `GET /assets/:asset/controls/:control/meta` | The same meta shape computed against the **latest** policy state for an asset and control (`:control` is the control entity id) — the live counterpart, versus the policies actually applied to one attestation. |
 | `GET /notes/:uuid?format=raw` | The complete note — `detail`, `display`, `policy`, `parent`. **This is where measured values and violation rows live.** |
 | `GET /notes/:uuid/chain` | The whole origin → occurrence → attestation chain in one call. |
+| `GET /notes/:uuid/history` | Every replay of the same asset, primary series and control as the given (live) attestation note, oldest first. Same shape as the snapshot endpoint: a single-element array whose `attestations` carries the replays. |
 
 ### `/meta` does NOT contain the result or the evidence
 

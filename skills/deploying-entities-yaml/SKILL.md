@@ -251,7 +251,7 @@ references the gate, so a gate with no policy enforces nothing.
 the same CEL/index criteria shape (most-restrictive wins: `enforce` >
 `check`). Each check also takes `gatingSources` and `completionAction`, and
 `gate.updatesReleaseStatus` (off by default) lets the gate's verdict move a
-release's status. A deploy never sets or clears a gate's pause; an active
+release's status. `gate.subject` sets whether the gate judges deployed artifacts, releases, or both on a deployment; a deploy that omits it keeps the stored value. A deploy never sets or clears a gate's pause; an active
 pause is carried forward unchanged.
 
 > ⚠️ Unlike policies/exceptions/controls, YAML gate packages are rarely used —

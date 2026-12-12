@@ -10,6 +10,8 @@
 #      to an existing skills/<name>/SKILL.md.
 #
 #   6. Public-leak denylist over every tracked file.
+#   7. Bounded reads: no skill file shows `fianu api <inventory route> --paginate`
+#      (assets, notes, releases). Filter, count or read one page instead.
 #
 # Exits non-zero on any violation.
 #
@@ -213,6 +215,43 @@ leak_hits="$(printf '%s\n' $files | xargs grep -nIE -- "$LEAKS" 2>/dev/null || t
 if [ -n "$leak_hits" ]; then
     echo "FAIL: internal references in the public repo:" >&2
     printf '%s\n' "$leak_hits" >&2
+    FAIL=1
+fi
+
+# --- Check 7: bounded reads ---
+# An inventory route grows with the tenant: assets, notes and releases. A skill
+# that follows its pages to the end puts every row in the model's context. So
+# no skill file may show `fianu api <inventory route> ... --paginate`. A work
+# queue (tickets) may. The vendored provider docs are not ours to change.
+# Only the command itself counts, so a note after it ("never add --paginate")
+# does not fail the check. The command ends where the shell ends it: at a
+# backtick, a pipe, a semicolon, a comment (a # after a space) or a lone or
+# double ampersand. A quoted argument (a --jq filter with a pipe) and a # or
+# an & inside a word (a query string) stay part of the command.
+INVENTORY='(assets|assets/summaries|releases|notes|evidence/notes)'
+ARGS="([^\`'\"|;#& ]|[^\`'\"|;#& ]#|&[^\`'\"|;#& ]| |'[^']*'|\"[^\"]*\")*"
+# The endpoint can be quoted, as a shell needs for a query string.
+ROUTE="/?(api/)?$INVENTORY"
+QUOTED="'$ROUTE(\\?[^']*)?'( $ARGS)?|\"$ROUTE(\\?[^\"]*)?\"( $ARGS)?"
+calls="$(grep -rnoE --include='*.md' "fianu api +($ROUTE([ ?]$ARGS)?|$QUOTED)" skills 2>/dev/null \
+    | grep -v '/references/provider-docs/' || true)"
+paged="$(printf '%s\n' "$calls" | grep -e '--paginate' || true)"
+if [ -n "$paged" ]; then
+    echo "FAIL: --paginate on an inventory route. Filter the read, ask for a count, or read one page:" >&2
+    printf '%s\n' "$paged" >&2
+    FAIL=1
+fi
+# A field (-f, -F) or --input makes the CLI send a POST unless -X names the
+# method: on an inventory route that is the create route, not a read. A read
+# with fields says -X GET, or puts them in the query string. A call that
+# names a method chose it. Quoted text (a --jq filter) is not a flag.
+posted="$(printf '%s\n' "$calls" \
+    | sed -E "s/'[^']*'//g; s/\"[^\"]*\"//g" \
+    | grep -E ' (-f|-F|--raw-field|--field|--input)( |=)' \
+    | grep -vE ' (-X ?=?|--request[ =])[A-Za-z]' || true)"
+if [ -n "$posted" ]; then
+    echo "FAIL: a field on an inventory route sends a POST. Add -X GET, or put the fields in the query string:" >&2
+    printf '%s\n' "$posted" >&2
     FAIL=1
 fi
 
