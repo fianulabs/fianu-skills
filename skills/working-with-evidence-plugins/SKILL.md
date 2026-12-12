@@ -60,7 +60,7 @@ Decision procedure:
 
 ### Plugin in catalog but not deployed in target environment
 
-The catalog reflects what fianu-plugins ships; whether a specific tenant
+The catalog reflects what the platform ships; whether a specific tenant
 has the plugin enabled is a deployment question. Schema discovery against
 a plugin that is not available returns per-relation errors: HTTP 400 when
 every relation failed, 207 when only some did, 200 when all succeeded. In that case,
