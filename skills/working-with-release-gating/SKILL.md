@@ -72,10 +72,10 @@ GET  /evidence/assets/release/:uuid/links/snapshot
 
 | Endpoint | Use |
 |---|---|
-| `POST /releases` | Create a release (a versioned bundle of assets to gate). |
+| `POST /releases` | Create a release (a versioned bundle of assets to gate). The optional `baseRepository` field names the one repository the release belongs to; it must be an existing repository asset, and deploy gating uses it to decide which releases cover a deployment. It is writable only through this field and `PATCH /assets/releases/:uuid` — other write paths answer 400. Pins on a closed release are frozen. |
 | `GET /assets/releases/:uuid/status` | The release's lifecycle state and approval. Returns `releaseUuid`, `identifier`, `status` (the release's lifecycle status property, capitalized, e.g. `Pending`, `Approved`, `Released`), `approvalState`, optional `approvalResult`, and the release's approval `tickets`. It does not return per-gate results — use the gate evaluation endpoints for those. |
 | `PATCH /assets/releases/:uuid/status` | Move the release to another status. Body `{ "status": "..." }`; returns the updated status response. Release owners can transition freely; application owners who are resolved approvers on the release's ticket are limited by the ticket's state and result; anyone else is refused. Cancel and reject close the approval ticket; moving back to pending reopens it. |
-| `PATCH /assets/releases/:uuid` | Batch-update a release in one transaction: optional `status`, `jiraVersions` (fix-version assets to attach) and `jiraIssues` (issue property upserts). All-or-nothing; returns per-item `applied` flags. |
+| `PATCH /assets/releases/:uuid` | Batch-update a release in one transaction: optional `status`, `baseRepository` (UUID of the one repository asset the release belongs to; empty string clears it, omitting keeps it), `jiraVersions` (fix-version assets to attach) and `jiraIssues` (issue property upserts). All-or-nothing; returns per-item `applied` flags. |
 | `POST …/evidence/scan` | Trigger evidence collection for the release (the release uuid or identifier). |
 | `POST …/evidence/resync` | Re-pull evidence (e.g. after a late attestation lands). |
 | `POST …/evidence/modifiers` | Apply evidence modifiers (overrides / annotations) to the release. |
