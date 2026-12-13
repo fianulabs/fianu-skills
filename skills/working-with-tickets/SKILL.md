@@ -130,6 +130,15 @@ POST /tickets/:uuid/activities
   }
   Returns: 201 { "message": "activity submitted" }
   Note: only the ticket's creator or an administrator may post `cancel`.
+        An optional `grants` array (approve only; v200 orgs) lists access the
+        approver grants on the ticket's target; each item has `principal`
+        (`user` or `group`), `level`, `reason` and optional `expiresAt`, and is
+        written when the ticket closes approved.
+
+POST /tickets/:uuid/refresh
+  Re-resolves the ticket's approvers against current permissions and returns
+  the refreshed TicketReport. Use it after an approve fails with F_30004
+  (approver state stale).
 ```
 
 ## The actor convention
