@@ -38,8 +38,11 @@ GET /console/gates/:gate_entity_key/policies/controls
 
 **Observed pass rule:** a gate passes for an asset when **every** required
 control either has no required evidence or its attestations all resolve to
-`pass` / `not required` / excused-by-annotation. A single required control
-with a `fail` (and no annotation) fails the gate. A gate with no controls
+`pass` / `warn` / `not required` / excused-by-annotation. A single required
+control with a `fail` (and no annotation) fails the gate. A gate version may
+instead define, per control, which results it accepts (including `not found`
+for a control with no attestation); an attestation outside that list blocks
+the gate. A gate with no controls
 defined reads as "not found" rather than pass. Read the per-control
 attestations via `working-with-attestations`; do not infer from `result`
 alone (annotations excuse a non-pass).
@@ -89,8 +92,8 @@ GET  /evidence/assets/release/:uuid/links/snapshot
    to learn the required controls per gate.
 3. Fetch each required control's attestation for that asset/commit (see
    `working-with-attestations`).
-4. A gate is blocked if any required control lacks a `pass` / `not required` /
-   excused attestation. Report the specific failing control(s), not just the
+4. A gate is blocked if any required control lacks a `pass` / `warn` /
+   `not required` / excused attestation (or a result its gate version accepts). Report the specific failing control(s), not just the
    gate.
 
 ## Edge cases
