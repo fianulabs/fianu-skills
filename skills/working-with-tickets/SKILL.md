@@ -130,7 +130,16 @@ POST /tickets/:uuid/activities
   }
   Returns: 201 { "message": "activity submitted" }
   Note: only the ticket's creator or an administrator may post `cancel`.
+
+POST /tickets/:uuid/refresh
+  Re-resolves each condition's approver list against current permissions and
+  returns the refreshed TicketReport. Call it when an approve or deny fails
+  because the approver state is stale, then retry.
 ```
+
+A condition may require more than one approval: it is satisfied only once
+enough distinct approvers have approved in the current approval cycle, so one
+approve activity does not always change its `status`.
 
 ## The actor convention
 

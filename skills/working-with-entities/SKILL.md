@@ -68,7 +68,9 @@ When called from a ticket workflow, branch on the ticket's `targetEntityType`:
 GET /controls/:entity_key/policies/history
 ```
 
-Returns the chronological list of policy versions for a control. Useful for
+Returns the control's published policies and exceptions, each with its
+nested version history (paged with `page`/`limit`; `type=policy` or
+`type=policy_exception` narrows it). Useful for
 detecting patterns (repeated relaxations, recent reversals) in
 `analyzing-tickets` and `managing-ticket-approvals`.
 
@@ -97,6 +99,7 @@ PUT  /request/control           → updates an existing entity: draft + approval
 PUT  /request/policy            → updates an existing entity: draft + approval ticket
 PUT  /request/policy_exception  → updates an existing entity: draft + approval ticket
 PUT  /request/gate              → updates an existing entity: draft + approval ticket
+PATCH /gates/:entity_key/pause  → sets, extends or clears a gate pause in place (no new version)
 ```
 
 Two distinct routes per type, not one:
