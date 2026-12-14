@@ -52,8 +52,10 @@ GET /gates/:gate_id/attestations/summary?limit=&orderBy=&page=&from=&to=&query=&
 
 Returns the gate's attestation roll-up — paged records each carrying a
 `result` and `status`. Filters: `result` (e.g. `pass`, `fail`), `status`
-(e.g. `error`), `from` / `to` (RFC3339), `query`, and `entityVersion` to scope
-to a specific gate version. The response is either a bare array (legacy) or an
+(e.g. `error`), `from` / `to` (RFC3339), `query`, `entityVersion` to scope
+to a specific gate version, and `commit`, `series_id`, `asset` (asset UUID) and
+`branch` to scope to one asset or series. Rows are filtered to the assets the
+caller may read. The response is either a bare array (legacy) or an
 `{ items, pagination }` envelope. The `result` / `status` values are the
 attestation vocabulary owned by `working-with-attestations`.
 
