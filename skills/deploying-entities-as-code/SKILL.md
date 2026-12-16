@@ -47,7 +47,7 @@ the server.
 | `policy` | ✅ | ✅ `fianu_policy` | Full parity. |
 | `policy_exception` | ✅ (exception template) | ✅ via `fianu_policy` with `type = "exception"` | Same wire shape; CLI and provider treat exception as a policy subtype. |
 | `gate` | ✅ (`type: "gate"`) | ✅ `fianu_gate` | Full parity. Inline policy + gate checks; the CLI auto-detects the type from the file's root `type` field. |
-| `index` | ✅ (`type: "index"`) | ✅ `fianu_index` | Reusable CEL asset-scope. `POST /entities/artifacts/deploy` rejects `index` as an unsupported entity type; write indexes through the typed index API (see `working-with-indexes`). |
+| `index` | ✅ (`type: "index"`) | ✅ `fianu_index` | Reusable CEL asset-scope. `POST /entities/artifacts/deploy` has a deployer registered for it; the typed index API (see `working-with-indexes`) is the runtime alternative. |
 | `environment` | ❌ | ✅ `fianu_environment` | Use Terraform. The deploy endpoint has a deployer registered for it. |
 | `target` | ❌ | ✅ `fianu_target` | Use Terraform. The deploy endpoint has a deployer registered for it. |
 | `collection` | ❌ | ✅ `fianu_collection` | Use Terraform. The deploy endpoint has a deployer registered for it. |
@@ -58,10 +58,9 @@ When the matrix isn't at parity for an entity type, the format choice is
 forced. Otherwise it's a workflow preference (see the picker below).
 
 On the CLI path, the entity type is auto-detected from each file's
-root-level `type` field (`control`, `policy`, `exception`, `gate`), so
-controls, policies, exceptions, and gates all deploy in a single
-`fianu console deploy` pass. Indexes are not accepted by the deploy endpoint
-(see the table above).
+root-level `type` field (`control`, `policy`, `exception`, `gate`, `index`), so
+controls, policies, exceptions, gates, and indexes all deploy in a single
+`fianu console deploy` pass.
 
 ## Format-parity claim — what's actually identical
 
