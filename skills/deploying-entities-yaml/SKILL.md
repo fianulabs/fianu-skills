@@ -214,9 +214,9 @@ combine field `combineWith` (camelCase, per the server struct tag), not
   catch-all indexes by hand; the server maintains one per active asset type.
   `combineWith` defaults to `AND`, and at least one expression with a
   `source` is required.
-- `POST /entities/artifacts/deploy` does not accept `index`: the request is
-  rejected as an unsupported entity type. Indexes are written through the
-  typed index API (see `working-with-indexes`).
+- `POST /entities/artifacts/deploy` accepts `index` (a deployer is
+  registered for it). The typed index API (see `working-with-indexes`) is the
+  runtime alternative.
 
 ## gate YAML — top-level shape
 

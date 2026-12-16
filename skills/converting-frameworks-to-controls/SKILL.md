@@ -93,11 +93,12 @@ For each approved row in **New Controls to Create**, via
 `working-with-entities`:
 
 ```
-POST /create/control      → creates draft + opens approval ticket
-POST /create/policy       → creates default policy draft + opens approval ticket
+POST /request/control     → saves a draft + opens approval ticket
+POST /request/policy      → saves a default policy draft + opens approval ticket
 ```
 
-Controls are created in `draft` state. They are NOT published until the
+`/create/<type>` saves the entity directly with no ticket, so do not use it
+here. Requested controls are drafts. They are NOT published until the
 generated approval tickets are themselves approved (either by humans or
 by `managing-ticket-approvals`).
 
