@@ -91,7 +91,7 @@ server-controlled — `POST /entities/indexes` forces user indexes to `write`;
 `default` (the per-asset-type catch-all) and `write-ahead` are reserved (see
 `deploying-entities-yaml`).
 
-## Typed errors (saved preview)
+## Typed errors (preview)
 
 | Code | HTTP | Meaning |
 |---|---|---|
@@ -99,6 +99,7 @@ server-controlled — `POST /entities/indexes` forces user indexes to `write`;
 | `F_72007` IndexReferenceArchived | 422 | Index exists but is archived. |
 | `F_72008` IndexRecomputeError | 422 | Members couldn't be computed. |
 | `F_40008` InvalidPreviewPagination | 400 | Bad `page`/`limit`. |
+| `F_40009` PreviewRuntimeProperties | 400 | Draft preview only: the criteria reference runtime properties such as `$series.*`, which cannot be previewed. |
 
 ## Edge cases
 
