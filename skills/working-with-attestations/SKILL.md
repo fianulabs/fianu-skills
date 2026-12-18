@@ -136,7 +136,7 @@ control's policy against what you submit — **the caller never sets the
 result**.
 
 The control must allow it: evidence submission enabled in its configuration
-(`evidenceSubmissions` in the control spec). Otherwise the request is a 400
+(`evidenceSubmission` under `config` in the control spec). Otherwise the request is a 400
 whose message points at the control's evidence methodology settings.
 
 ```
