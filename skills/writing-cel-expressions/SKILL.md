@@ -57,8 +57,10 @@ In a policy criterion or index scope, `.(double)` and `.(int)` are refused
 - Negate with a leading `!`: `!$asset.path.(string).matches("^x")`.
 - Series fields use the `$series` sigil: `$series.commit.(string) == '…'`.
   `$event` is the other runtime sigil. Both exist only when a policy is
-  evaluated, so an index that uses them materializes no members and has no
-  membership preview; the expression is checked live at evaluation time.
+  evaluated, so an index that uses them materializes members from the rest of
+  the expression alone (the runtime part is left out, so the members are
+  candidates, and an expression that is only runtime matches every asset of the
+  type); the expression is checked live at evaluation time.
 
 > **Dialect note.** Some YAML examples in `deploying-entities-yaml` show an
 > un-cast shorthand (`asset.scm.repository == 'payments-app'`). The runtime
