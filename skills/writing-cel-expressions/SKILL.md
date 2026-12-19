@@ -59,6 +59,8 @@ In a policy criterion or index scope, `.(double)` and `.(int)` are refused
   `$event` is the other runtime sigil. Both exist only when a policy is
   evaluated, so an index that uses them materializes no members and has no
   membership preview; the expression is checked live at evaluation time.
+  Fields that describe the gated ref (its roles and protection) or the
+  asset's profile are evaluation-only in the same way.
 
 > **Dialect note.** Some YAML examples in `deploying-entities-yaml` show an
 > un-cast shorthand (`asset.scm.repository == 'payments-app'`). The runtime

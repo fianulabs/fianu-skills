@@ -97,7 +97,7 @@ none); the snake_case key exists only inside `config`.
 
 ```
 GET /tickets
-  Query params: targetEntityId, targetEntityType, state (open|closed), result,
+  Query params: targetEntityId, targetEntityType (repeatable), state (open|closed), result,
                 view (created|assigned|all, default created), limit, page
   Returns: Array of TicketReport with inline conditions
   Note: without view, only tickets the caller created are returned; use
@@ -126,7 +126,8 @@ POST /tickets/:uuid/activities
     "activityType": "approve" | "deny" | "cancel" | "comment",
     "conditionId": "<uuid>",       // Required for approve/deny, optional for comment
     "body": "...",                  // Comment text (use this field, NOT "comment")
-    "metadata": { ... }            // Optional JSONB for audit trail
+    "metadata": { ... },           // Optional JSONB for audit trail
+    "grants": [ ... ]              // Optional, approve only: access the approver grants when the ticket closes approved
   }
   Returns: 201 { "message": "activity submitted" }
   Note: only the ticket's creator or an administrator may post `cancel`.
