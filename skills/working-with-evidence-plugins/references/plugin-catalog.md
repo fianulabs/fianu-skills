@@ -41,7 +41,7 @@ can satisfy. Updated when new plugins ship.
 | `github-dependency-review` | `ci.dependency.review` | `repository`, `results` |
 | `github-file-evidence` | `ci.github.file.evidence` | `files`, `metadata` |
 | `github-fileanalyzer` | `ci.github.repository_files` | `tree`, `workflows` |
-| `github-rulesets` | `ci.github.repository_rulesets` | `ruleSets`, `ruleSetsComplete`, `ruleSetsError`, `secrets`, `secretsComplete`, `secretsError` |
+| `github-rulesets` | `ci.github.repository_rulesets` | `ruleSets`, `ruleSetsComplete`, `ruleSetsDetail`, `ruleSetsError`, `secrets`, `secretsComplete`, `secretsError` |
 | `github-secret-scanning` | `ci.github.secret_scanning` | `alerts`, `enabled`, `repository` |
 | `gitlab` | `ci.gitlab.commit` | `commit`, `commitDiff`, `mergeRequests`, `signature` |
 | `gitlab` | `ci.gitlab.pipeline.build.artifacts` | `asset`, `digest`, `id`, `name`, `properties`, `source`, `tags`, `type`, `version` |

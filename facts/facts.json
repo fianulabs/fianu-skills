@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "core": "a2fd6a20e910fa5dfcb9c05b3ab5ec9f42a9cbc7",
+  "core": "7665f268a6dc2ccfa8422b9286d2ac5b198ec239",
   "measureTypes": [
     "section",
     "metric"
@@ -549,6 +549,7 @@
       "detailFields": [
         "ruleSets",
         "ruleSetsComplete",
+        "ruleSetsDetail",
         "ruleSetsError",
         "secrets",
         "secretsComplete",
