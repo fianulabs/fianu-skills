@@ -174,9 +174,9 @@ POST /evidence/assets/by-series
 { "asset": "<asset uuid>", "seriesId": "<known value>", "associations": "true" }
 ```
 
-**`associations` is a JSON string, not a boolean.** Send `"true"`; sending
-`true` is a decode error → 400. (The web client sends a real boolean and is
-wrong; the backend pins the string behavior.) Only `seriesId` is
+**`associations` accepts either a JSON boolean or a quoted string.** `true`
+and `"true"` both turn association expansion on; omit it or send `false` to
+get the plain asset lookup with no linked series. Only `seriesId` is
 required.
 
 Returns note refs with `seriesID` / `seriesCode` / `seriesName` / `seriesType`

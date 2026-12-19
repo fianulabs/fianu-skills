@@ -53,7 +53,8 @@ GET /gates/:gate_id/attestations/summary?limit=&orderBy=&page=&from=&to=&query=&
 Returns the gate's attestation roll-up — paged records each carrying a
 `result` and `status`. Filters: `result` (e.g. `pass`, `fail`), `status`
 (e.g. `error`), `from` / `to` (RFC3339), `query`, and `entityVersion` to scope
-to a specific gate version. The response is either a bare array (legacy) or an
+to a specific gate version. It also filters by `asset`, `commit`, `series_id`,
+`branch`, `isAnnotated` and `isException`. The response is either a bare array (legacy) or an
 `{ items, pagination }` envelope. The `result` / `status` values are the
 attestation vocabulary owned by `working-with-attestations`.
 
@@ -73,7 +74,7 @@ GET  /evidence/assets/release/:uuid/links/snapshot
 | Endpoint | Use |
 |---|---|
 | `POST /releases` | Create a release (a versioned bundle of assets to gate). Optional `baseRepository` (UUID of an existing repository asset) names the one repository the release belongs to; a non-repository value is a 400. |
-| `GET /assets/releases/:uuid/status` | The release's lifecycle state and approval. Returns `releaseUuid`, `identifier`, `status` (the release's lifecycle status property, capitalized, e.g. `Pending`, `Approved`, `Released`), `approvalState`, optional `approvalResult`, and the release's approval `tickets`. It does not return per-gate results — use the gate evaluation endpoints for those. |
+| `GET /assets/releases/:uuid/status` | The release's lifecycle state and approval. Returns `releaseUuid`, `identifier`, `status` (the release's lifecycle status property, capitalized, e.g. `Pending`, `Approved`, `Released`), `approvalState`, optional `approvalResult`, and the release's approval `tickets`. It does not return per-gate results — use the gate evaluation endpoints for those. Gate checks also move the status themselves: a failing gate sets an open release to a blocked status, and it returns to pending once every gate clears; a closed release is never moved by gating. |
 | `PATCH /assets/releases/:uuid/status` | Move the release to another status. Body `{ "status": "..." }`; returns the updated status response. Release owners can transition freely; application owners who are resolved approvers on the release's ticket are limited by the ticket's state and result; anyone else is refused. Cancel and reject close the approval ticket; moving back to pending reopens it. |
 | `PATCH /assets/releases/:uuid` | Batch-update a release in one transaction: optional `status`, `baseRepository` (the uuid of the one repository asset the release belongs to; empty string clears it; any other write of it is refused), `jiraVersions` (fix-version assets to attach) and `jiraIssues` (issue property upserts). All-or-nothing; returns per-item `applied` flags. |
 | `POST …/evidence/scan` | Trigger evidence collection for the release (the release uuid or identifier). |

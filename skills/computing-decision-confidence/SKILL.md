@@ -67,8 +67,12 @@ Each scrutiny signal nudges confidence down. When reasoning by hand there
 is no formal formula — these are intuitions encoded in the comment so a
 human can verify. The in-platform agent instead reports several
 self-assessed signals (its own confidence, rule clarity, context
-completeness, change complexity) and the platform combines them as a
-weighted sum before applying the 0.70 cap and the gate table.
+completeness, change complexity) and the platform combines them, together
+with a fixed historical-accuracy baseline, as a weighted sum before applying
+the 0.70 cap and the gate table. Autonomous approve/deny is opt-in per tenant:
+the tenant's autonomous-approval setting carries a minimum confidence
+(default 0.75) below which the platform only posts the analysis comment, and
+it posts only a comment when the control has no LLM context rules.
 
 ## Worked example
 

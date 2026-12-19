@@ -41,12 +41,15 @@ and the migration and edge cases below.
 
 ## Resources (provider `~> 0.3`)
 
-All nine resources and the one action are released and available.
+All the resources below and the one action are released and available. The
+provider also ships `fianu_policy_exception`, `fianu_form`, `fianu_instance`,
+`fianu_tool`, `fianu_platform`, and `fianu_report_template`; each has its own
+page under `resources/`.
 
 | Resource | Purpose | Schema page |
 |---|---|---|
 | `fianu_control` | Compliance control; mirrors the on-disk control-package format. | `resources/control.md` |
-| `fianu_policy` | Standard and exception policies (set `detail.type = "exception"`). | `resources/policy.md` |
+| `fianu_policy` | Standard policies. Exceptions have their own `fianu_policy_exception` resource. | `resources/policy.md` |
 | `fianu_gate` | Composite gating decision. Server auto-fills evaluation logic and policy template; HCL exposes identity, config, environment bindings, native gate checks, optional inline policy. | `resources/gate.md` |
 | `fianu_index` | Reusable asset-scope definitions (CEL over abstract asset types). | `resources/index.md` |
 | `fianu_environment` | Named deployment stage; its `matching` CEL group decides which deployment events belong to it. | `resources/environment.md` |
@@ -275,9 +278,9 @@ use `expression` for their inline CEL — the key differs by surface. See
 `writing-cel-expressions`.
 
 **`fianu_index` — leave `kind` unset.** It defaults to `write`; `write-ahead`
-and `default` are reserved (see `deploying-entities-yaml`). The deploy path
-does not coerce `kind`, so a `kind` set in HCL differs from the default on
-an index deployed from YAML.
+and `default` are reserved (see `deploying-entities-yaml`). The index API
+forces `kind` to `write` on create whatever the request carries, so a `kind`
+set in HCL other than `write` does not stick.
 
 **`fianu_gate` — a gate with no policy enforces nothing.** Author the policy
 inline via `detail.policy` (it deploys as a separate policy entity keyed to the
@@ -374,7 +377,9 @@ manually.
    with no approval ticket.
 
 Same endpoint, same idempotency, same direct-write flow as the CLI path. See
-`deploying-entities-as-code` for the shared semantics.
+`deploying-entities-as-code` for the shared semantics. `fianu_index` is the
+exception: the deploy endpoint rejects `index`, so that resource is written
+through the typed index API (see `working-with-indexes`).
 
 ## Import
 

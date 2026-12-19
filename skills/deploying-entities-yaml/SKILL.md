@@ -157,7 +157,11 @@ fails at evaluation time.
 
 ### Variation criteria — three mutually exclusive forms
 
-A block with no `criteria` is the catch-all default. When present, `criteria`
+A block with no `criteria` is the catch-all default. It carries no asset type
+of its own, so unless every block sets `criteria.asset.type`, name the types
+the policy covers under `detail.override.asset.types` (for example
+`[repository]`); a policy with neither is rejected for having no asset
+binding. When present, `criteria`
 must be exactly one of (enforced by `PolicyAssetGroup.IsValid`):
 
 1. **Inline CEL** — `asset: { type: ... }` plus either `expression: "<CEL>"`

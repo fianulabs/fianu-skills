@@ -54,7 +54,9 @@ POST   /entities/indexes/:key/refresh
   state, the same shape as `GET /entities/indexes/:key`.
 - `DELETE` is a **soft-delete / archive**, not a hard delete.
 - `POST .../refresh` force-recomputes an index inline (admin-only) — use it to
-  clear a `stale` or `error` state instead of waiting for the worker.
+  clear a `stale` or `error` state instead of waiting for the worker. It
+  returns `{"status":"refreshed"}`, or `{"status":"raced"}` when the index
+  changed under it and the result was discarded — call it again.
 
 `POST` and `PATCH` write the index directly as the active, published version —
 they open no approval ticket. `POST` always sets `kind` to `write`, whatever the
@@ -71,7 +73,7 @@ GET  /entities/indexes/:key/preview/assets?page=&limit=&search=   ← SAVED inde
 
 | Path | When | Notes |
 |---|---|---|
-| `POST /entities/indexes/preview` | Previewing a draft / unsaved expression set. | Compiles the CEL and matches live — **pagination rides in the request BODY** (`page`, `limit`); a query string is silently ignored. Optional `search`; never send `search=""`. |
+| `POST /entities/indexes/preview` | Previewing a draft / unsaved expression set. | Compiles the CEL and matches live — **pagination rides in the request BODY** (`page`, `limit`); a query string is silently ignored. Optional `search`; never send `search=""`. Criteria with runtime-only properties such as `$series.*` are rejected (400, `F_40009`); save the index and use the saved preview instead. |
 | `GET /entities/indexes/:key/preview/assets` | Previewing a **saved** index. | Reads the worker-materialized members — no CEL re-translation. Same `{ items, pagination }` envelope as the draft preview. |
 
 ## Compute lifecycle
