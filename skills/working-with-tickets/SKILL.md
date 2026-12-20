@@ -130,6 +130,8 @@ POST /tickets/:uuid/activities
   }
   Returns: 201 { "message": "activity submitted" }
   Note: only the ticket's creator or an administrator may post `cancel`.
+  An `approve` may also carry an optional `grants` array (access grants made
+  when the ticket closes approved); it is rejected on any other activity type.
 ```
 
 ## The actor convention
