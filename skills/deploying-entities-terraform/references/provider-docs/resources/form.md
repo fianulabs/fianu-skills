@@ -120,7 +120,7 @@ Optional:
 Required:
 
 - `name` (String) The question text.
-- `type` (String) Element type. One of `text` (single line), `blob` (multi-line), `boolean` (toggle), `radio` (pick one), `checkbox` (pick many).
+- `type` (String) Element type. One of `text` (single line), `blob` (multi-line), `boolean` (toggle), `radio` (pick one), `checkbox` (pick many), `dropdown`.
 
 Optional:
 

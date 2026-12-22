@@ -97,7 +97,8 @@ none); the snake_case key exists only inside `config`.
 
 ```
 GET /tickets
-  Query params: targetEntityId, targetEntityType, state (open|closed), result,
+  Query params: targetEntityId, targetEntityType (repeatable or comma-separated),
+                state (open|closed), result,
                 view (created|assigned|all, default created), limit, page
   Returns: Array of TicketReport with inline conditions
   Note: without view, only tickets the caller created are returned; use
@@ -126,11 +127,27 @@ POST /tickets/:uuid/activities
     "activityType": "approve" | "deny" | "cancel" | "comment",
     "conditionId": "<uuid>",       // Required for approve/deny, optional for comment
     "body": "...",                  // Comment text (use this field, NOT "comment")
-    "metadata": { ... }            // Optional JSONB for audit trail
+    "metadata": { ... },           // Optional JSONB for audit trail
+    "grants": [ ... ]              // Optional, approve only (v200 orgs); see below
   }
   Returns: 201 { "message": "activity submitted" }
   Note: only the ticket's creator or an administrator may post `cancel`.
+  Note: `grants` lists access the approver grants on the ticket's gate, domain,
+        or collection, written when the ticket closes approved. Each item has
+        `principal` (`{"user": ...}` or `{"group": ...}`), `level` (`member`,
+        `manager`, or `owner`), `reason`, and optional `expiresAt`. Any other
+        activity type that carries `grants` is rejected.
+
+POST /tickets/:uuid/refresh
+  Re-resolves each condition's approver list against current permissions and
+  returns the refreshed TicketReport. An approve or deny from a caller who is
+  no longer an approver fails with `F_30004` (403); refresh to see the current
+  approvers.
 ```
+
+A condition may need more than one approval. It is satisfied only once enough
+distinct approvers have approved in the current approval cycle, so one approve
+activity does not always change its `status`.
 
 ## The actor convention
 

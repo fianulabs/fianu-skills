@@ -55,7 +55,7 @@ include `"actor": "..."` in the request body. See
 Errors are a flat JSON object (not nested under `error`):
 
 ```json
-{ "error": "ticket not found", "error_id": "...", "code": "F_71001", "message": "ticket not found", "detail": "...", "service": "console" }
+{ "error": "Asset not found", "error_id": "...", "code": "F_73001", "message": "Asset not found", "detail": "...", "service": "console" }
 ```
 
 `code` is a registry code of the form `F_<number>`, not a status name; branch

@@ -61,7 +61,12 @@ fi
 # Recreate from scratch so docs deleted upstream do not linger here.
 rm -rf "$DEST"
 mkdir -p "$DEST"
-git -C "$PROVIDER" archive "$TAG" docs/ | tar -x -C "$DEST" --strip-components=1
+# Only tfplugindocs output. The provider's docs/ also holds its own design notes
+# (provider-logic.md, plans), which are not part of the HCL contract.
+PAGES="$(git -C "$PROVIDER" ls-tree --name-only "$TAG" docs/ |
+    grep -E '^docs/(index\.md|resources|data-sources|actions|functions|ephemeral-resources|list-resources|guides)$')"
+# shellcheck disable=SC2086 # one path per word
+git -C "$PROVIDER" archive "$TAG" $PAGES | tar -x -C "$DEST" --strip-components=1
 
 {
     echo "# Terraform provider docs (vendored)"

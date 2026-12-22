@@ -54,7 +54,9 @@ POST   /entities/indexes/:key/refresh
   state, the same shape as `GET /entities/indexes/:key`.
 - `DELETE` is a **soft-delete / archive**, not a hard delete.
 - `POST .../refresh` force-recomputes an index inline (admin-only) — use it to
-  clear a `stale` or `error` state instead of waiting for the worker.
+  clear a `stale` or `error` state instead of waiting for the worker. It
+  returns `{"status":"refreshed"}`, or `{"status":"raced"}` when the index
+  changed under it and the result was discarded. Call it again after `raced`.
 
 `POST` and `PATCH` write the index directly as the active, published version —
 they open no approval ticket. `POST` always sets `kind` to `write`, whatever the
@@ -71,7 +73,7 @@ GET  /entities/indexes/:key/preview/assets?page=&limit=&search=   ← SAVED inde
 
 | Path | When | Notes |
 |---|---|---|
-| `POST /entities/indexes/preview` | Previewing a draft / unsaved expression set. | Compiles the CEL and matches live — **pagination rides in the request BODY** (`page`, `limit`); a query string is silently ignored. Optional `search`; never send `search=""`. |
+| `POST /entities/indexes/preview` | Previewing a draft / unsaved expression set. | Compiles the CEL and matches live — **pagination rides in the request BODY** (`page`, `limit`); a query string is silently ignored. Body fields: `expressions`, `assetTypePath`, `combineWith`, plus optional `page`, `limit` (default 100, max 1000) and `search`; never send `search=""`. Criteria fields bound only at evaluation, such as `$series.*`, are dropped from the match, so the preview lists every asset the rest of the criteria matches. |
 | `GET /entities/indexes/:key/preview/assets` | Previewing a **saved** index. | Reads the worker-materialized members — no CEL re-translation. Same `{ items, pagination }` envelope as the draft preview. |
 
 ## Compute lifecycle
@@ -91,7 +93,7 @@ server-controlled — `POST /entities/indexes` forces user indexes to `write`;
 `default` (the per-asset-type catch-all) and `write-ahead` are reserved (see
 `deploying-entities-yaml`).
 
-## Typed errors (saved preview)
+## Typed errors (preview)
 
 | Code | HTTP | Meaning |
 |---|---|---|
