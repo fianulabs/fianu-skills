@@ -176,7 +176,7 @@ POST /evidence/assets/by-series
 
 **`associations` accepts a JSON boolean or a quoted one.** `true` and
 `"true"` both return the linked series. Omit it or send `false` to get the
-note refs with no linked series. Any other value is a decode error → 400.
+note refs with no linked series. Any other value fails to decode and returns 400.
 Only `seriesId` is required.
 
 Returns note refs with `seriesID` / `seriesCode` / `seriesName` / `seriesType`

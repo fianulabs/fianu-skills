@@ -43,8 +43,8 @@ GET /plugins/:relationPath/sample
 ```
 
 `:relationPath` is the catalog's "Relation path" value. The response is one
-generated sample occurrence (`schema`, `sampleOutput`, `fields`), untransformed
-by any control mapping. It returns 404 when no plugin publishes that path or
+generated sample occurrence (`schema`, `sampleOutput`, `fields`). No control
+mapping is applied to it. It returns 404 when no plugin publishes that path or
 the plugin publishes no schema for it.
 
 The response lists the field paths and types available in the plugin's

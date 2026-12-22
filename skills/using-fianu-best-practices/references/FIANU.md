@@ -527,7 +527,7 @@ Policies use asset indexes (formerly called "criteria") to refine the population
 
 Indexes are a powerful tool for tailoring policy to a subset of the asset population. However, if the need arises for different requirements to apply to an even smaller subset, users need a way to override the original policy.
 
-To solve this challenge, Fianu allows policies to be layered based on their position in a hierarchy. Policy hierarchy is the order in which the policies are applied to an asset. Policy hierarchy is derived from asset hierarchy so the order in which policies are applied is determined by the asset level that the policy is assigned to. To avoid policy collisions, keep to one policy at each asset level. Fianu does not block a second one, and when two policies at the same level set the same key, tie-break rules decide which value wins.
+Fianu layers policies by their position in the asset hierarchy. The asset level that a policy is assigned to sets the order in which it applies to an asset. Keep to one policy at each asset level. Fianu does not block a second one. When two policies at the same level set the same key, Fianu picks one by its internal ranking. If they still tie, a set value beats an empty one, and the larger number wins.
 
 Policies take precedent in ascending order (i.e. the lowest level policy overrides all higher level policies). This pattern continues, bottom-up, for every layered policy that exists for a given control. The final policy that is used to measure compliance is called the "computed policy."
 

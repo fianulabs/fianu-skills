@@ -71,7 +71,7 @@ platform measures context completeness from how much ticket data it
 could fetch, adds a fixed historical-accuracy baseline, and combines the
 five as a weighted sum before applying the 0.70 cap and the gate table.
 
-Autonomous approve/deny is opt-in per tenant. The tenant's
+Autonomous approve and deny is opt-in per tenant. The tenant's
 autonomous-approval setting carries a minimum confidence (default 0.75).
 Below that minimum, the platform posts only the analysis comment. When
 the parent control has no LLM context rules, the platform posts a

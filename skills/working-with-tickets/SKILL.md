@@ -128,7 +128,7 @@ POST /tickets/:uuid/activities
     "conditionId": "<uuid>",       // Required for approve/deny, optional for comment
     "body": "...",                  // Comment text (use this field, NOT "comment")
     "metadata": { ... },           // Optional JSONB for audit trail
-    "grants": [ ... ]              // Optional, approve only (v200 orgs); see below
+    "grants": [ ... ]              // Optional, approve only (v200 orgs), see below
   }
   Returns: 201 { "message": "activity submitted" }
   Note: only the ticket's creator or an administrator may post `cancel`.
@@ -141,7 +141,7 @@ POST /tickets/:uuid/activities
 POST /tickets/:uuid/refresh
   Re-resolves each condition's approver list against current permissions and
   returns the refreshed TicketReport. An approve or deny from a caller who is
-  no longer an approver fails with `F_30004` (403); refresh to see the current
+  no longer an approver fails with `F_30004` (403). Refresh to see the current
   approvers.
 ```
 

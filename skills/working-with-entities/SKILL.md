@@ -99,13 +99,14 @@ PUT  /request/control           → updates an existing entity: staging + approv
 PUT  /request/policy            → updates an existing entity: staging + approval ticket
 PUT  /request/policy_exception  → updates an existing entity: staging + approval ticket
 PUT  /request/gate              → updates an existing entity: staging + approval ticket
-PUT  /gates/:entity_key         → partial gate update (only the sections sent), saved directly; bumps the MAJOR version
-PATCH /gates/:entity_key/pause  → pause or resume a gate (body: pause config; empty or null clears it)
+PUT  /gates/:entity_key         → updates only the sections sent, saved directly, bumps the major version
+PATCH /gates/:entity_key/pause  → pause or resume a gate (body: the pause config. Empty or null clears it.)
 ```
 
-A paused gate auto-passes without running its checks (optionally only where a
-CEL expression matches). The pause needs a future `expiresAt`. It is written in
-place without minting a new gate version, and `PUT /gates/:entity_key` rejects it.
+A paused gate passes without running its checks. The pause config can limit
+this to assets that match a CEL expression. The pause needs a future
+`expiresAt`. Pausing does not create a new gate version. `PUT /gates/:entity_key`
+rejects a body that sets `gate.pausing`, so use the `pause` route.
 
 Two distinct routes per type, not one:
 

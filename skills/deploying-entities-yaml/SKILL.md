@@ -69,11 +69,15 @@ typically differ per environment — lenient in dev, strict in prod.
 | `index` | single YAML file, `type: "index"`; a reusable CEL asset-scope referenced by policy/gate criteria |
 | `gate` | single YAML file, `type: "gate"`; bundles required controls/gates into a composite decision, with inline policy + `gate.checks` |
 
-Exceptions use the same `detail.policy[]` + `criteria` shape as
-policies, with `type: "exception"` (both top-level and `detail.type`), a
-narrowing criteria block on every block, and a **required** `expiration`
-(an `expiration.timestamp` in the future, or `expiration.series`). Add a
-`justification.message` too. The server does not enforce it.
+Exceptions use the same `detail.policy[]` and `criteria` shape as policies,
+with three differences:
+
+- Set `type: "exception"` at the top level and in `detail.type`.
+- Give every block a `criteria` that narrows it.
+- Set an `expiration`, either a future `expiration.timestamp` or an
+  `expiration.series`. The server requires it.
+
+Add a `justification.message` as well. The server does not enforce it.
 
 ## spec.yaml — top-level shape
 
@@ -113,7 +117,7 @@ Matches the deployed policy files and the "v2 Simplified Format" policy
 template. Required fields are marked.
 
 ```yaml
-enabled: true                      # optional — present in real policy files but not read by the server
+enabled: true                      # optional, the server does not read it
 name: "<Org> Standard: <Subject>"  # REQUIRED
 path: "<dot.notation.path>"        # REQUIRED — immutable
 type: "policy"                     # REQUIRED — "policy" | "exception"
@@ -122,7 +126,7 @@ detail:
   control:
     path: "<control-path>"         # REQUIRED — the control this policy binds to
   policy:                          # REQUIRED — ordered list of variation blocks
-    - criteria:                    # first block, unscoped: every repository (catch-all default)
+    - criteria:                    # first block, unscoped form: matches every repository
         asset: { type: repository }
       policy:
         required: true             # threshold map — matches control's policyTemplate.measures
@@ -136,7 +140,7 @@ detail:
         <threshold-section>:
           <metric>: <override-value>
   justification:
-    message: "<why this policy exists / why it changed>"   # recommended; not enforced on write
+    message: "<why this policy exists / why it changed>"   # recommended, not enforced on write
   expiration:
     timestamp: "<RFC3339>"         # must be in the future; optional for standard; exception needs this or `series`
 ```
@@ -159,12 +163,13 @@ fails at evaluation time.
 
 ### Variation criteria — three mutually exclusive forms
 
-A block with no `criteria` is the catch-all default. It carries no asset type
-of its own. Unless every block sets `criteria.asset.type` (the catch-all can
-use the unscoped form 3 below), name the types the policy covers under
-`detail.override.asset.types` (for example `[repository]`). The server
-rejects a policy with neither for having no asset binding. When present, `criteria`
-must be exactly one of (enforced by `PolicyAssetGroup.IsValid`):
+A block with no `criteria` is the catch-all default. It has no asset type of
+its own, so the policy needs an asset binding from somewhere else. Either set
+`criteria.asset.type` on every block, using the unscoped form (3 below) for the
+catch-all, or list the types under `detail.override.asset.types` (for example
+`[repository]`). The server rejects a policy with neither.
+
+When present, `criteria` must be exactly one of (enforced by `PolicyAssetGroup.IsValid`):
 
 1. **Inline CEL** — `asset: { type: ... }` plus either `expression: "<CEL>"`
    (singular shorthand, what the real repo uses) or `expressions: [{ expression: "<CEL>" }]`

@@ -102,8 +102,8 @@ no approval ticket, so it skips the review this workflow depends on. See
 `working-with-entities` § Write endpoints.
 
 Requested controls and policies are saved in `staging` state. They are
-NOT published until the generated approval tickets are themselves
-approved (either by humans or by `managing-ticket-approvals`).
+published only after their approval tickets are approved, by a human or by
+`managing-ticket-approvals`.
 
 ## Quality checks (before producing the report)
 

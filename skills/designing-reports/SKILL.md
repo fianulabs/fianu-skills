@@ -21,7 +21,7 @@ A Fianu report is read by an auditor or an executive, often as a printed PDF, an
 
 | The data's job | Block | Rule |
 |---|---|---|
-| Cover | `report-cover` | `kind`, `title`, `scope`, `metadata` (each value bound); first block of an untitled first section, with no `condition` |
+| Cover | `report-cover` | `kind`, `title`, `scope`, `metadata` (each value bound). Place it first in an untitled first section, and give it no `condition`. |
 | Headline sentence | `lede` | One or two sentences; every number a `{slot}` |
 | A yes or no answer | `verdict-hero` | The verdict, one bound statement, 2 to 4 `facts` with `of`; a fact that flags a problem binds `warn` to its own count (`true` paints a 0 in the fail colour) |
 | 3 or 4 headline numbers | `kpi-row` | A count gets `of`; a rate gets `segments` (pass, fail, warn bound to `summary.other`, missing: every result, so the bar matches the rate); at most 4 tiles |

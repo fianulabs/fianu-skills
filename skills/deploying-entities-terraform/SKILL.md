@@ -41,10 +41,10 @@ and the migration and edge cases below.
 
 ## Resources (provider `~> 0.3`)
 
-All the resources below and the one action are released and available. The
-provider also ships `fianu_policy_exception`, `fianu_form`, `fianu_instance`,
-`fianu_tool`, `fianu_platform`, and `fianu_report_template`. Each has its own
-page under `resources/`.
+The table lists the resources this skill covers and the `fianu_control_test`
+action. The provider also ships `fianu_policy_exception`, `fianu_form`,
+`fianu_instance`, `fianu_tool`, `fianu_platform`, and `fianu_report_template`,
+each with its own page under `resources/`.
 
 | Resource | Purpose | Schema page |
 |---|---|---|
@@ -277,11 +277,11 @@ not validate the inner shape. Same constraint as the YAML path.
 use `expression` for their inline CEL — the key differs by surface. See
 `writing-cel-expressions`.
 
-**`fianu_index` — leave `kind` unset.** It defaults to `write`; `write-ahead`
-and `default` are reserved (see `deploying-entities-yaml`). The index API
-forces `kind` to `write` when it creates an index, whatever HCL sets. An
-update stores the `kind` it is sent, so a `kind` set in HCL other than `write`
-is dropped on create and saved on a later update.
+**Leave `kind` unset on `fianu_index`.** It defaults to `write`. `write-ahead`
+and `default` are reserved (see `deploying-entities-yaml`). The index API sets
+`kind` to `write` on create, whatever HCL sets. An update saves the `kind` it
+receives. So a different `kind` in HCL is ignored on create and applied on the
+next update.
 
 **`fianu_gate` — a gate with no policy enforces nothing.** Author the policy
 inline via `detail.policy` (it deploys as a separate policy entity keyed to the
@@ -384,8 +384,8 @@ same, and the upload avoids header-size limits on a large entity.
 
 Same endpoint, same idempotency, same direct-write flow as the CLI path. See
 `deploying-entities-as-code` for the shared semantics. `fianu_index` is the
-exception: the deploy endpoint rejects `index`, so that resource is written
-through the typed index API (see `working-with-indexes`).
+exception. The deploy endpoint rejects `index`, so the provider writes that
+resource through the typed index API (see `working-with-indexes`).
 
 ## Import
 
