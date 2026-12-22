@@ -97,6 +97,8 @@ PUT  /request/control           → updates an existing entity: draft + approval
 PUT  /request/policy            → updates an existing entity: draft + approval ticket
 PUT  /request/policy_exception  → updates an existing entity: draft + approval ticket
 PUT  /request/gate              → updates an existing entity: draft + approval ticket
+PUT  /gates/:entity_key         → partial update of a gate, saved directly
+PATCH /gates/:entity_key/pause  → sets, extends or clears a gate's pause; mints no new version
 ```
 
 Two distinct routes per type, not one:

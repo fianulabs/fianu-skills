@@ -71,7 +71,7 @@ GET  /entities/indexes/:key/preview/assets?page=&limit=&search=   ← SAVED inde
 
 | Path | When | Notes |
 |---|---|---|
-| `POST /entities/indexes/preview` | Previewing a draft / unsaved expression set. | Compiles the CEL and matches live — **pagination rides in the request BODY** (`page`, `limit`); a query string is silently ignored. Optional `search`; never send `search=""`. |
+| `POST /entities/indexes/preview` | Previewing a draft / unsaved expression set. | Compiles the CEL and matches live — **pagination rides in the request BODY** (`page`, `limit`); a query string is silently ignored. Body fields: `expressions`, `assetTypePath`, `combineWith`, plus optional `page`, `limit` (default 100, max 1000) and `search`; never send `search=""`. Criteria that use runtime properties such as `$series.*` can't be previewed (400, `F_40009`). |
 | `GET /entities/indexes/:key/preview/assets` | Previewing a **saved** index. | Reads the worker-materialized members — no CEL re-translation. Same `{ items, pagination }` envelope as the draft preview. |
 
 ## Compute lifecycle

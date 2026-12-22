@@ -373,6 +373,11 @@ manually.
    `action: "skipped"`; changed input writes a new version directly,
    with no approval ticket.
 
+A large entity (a control with embedded rego, say) can instead travel as a
+multipart upload: the same small JSON body in a `payload` field, the entity JSON
+as a `file` part named `entity.json`, and the same hash header. That avoids
+header-size limits and is equivalent on the server.
+
 Same endpoint, same idempotency, same direct-write flow as the CLI path. See
 `deploying-entities-as-code` for the shared semantics.
 
