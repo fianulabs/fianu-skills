@@ -111,7 +111,7 @@ Required:
 
 Required:
 
-- `expression` (String) CEL expression evaluated against the asset (e.g., `asset.name startsWith 'prod-'`).
+- `expression` (String) Canonical Fianu CEL evaluated against the asset, exactly as the console UI writes it (e.g., `$asset.name.(string).startsWith('prod-')`). Sent to the server verbatim.
 
 
 <a id="nestedatt--rules--indexes"></a>
