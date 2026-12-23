@@ -93,13 +93,17 @@ For each approved row in **New Controls to Create**, via
 `working-with-entities`:
 
 ```
-POST /create/control      → creates draft + opens approval ticket
-POST /create/policy       → creates default policy draft + opens approval ticket
+POST /request/control     → stages the control + opens approval ticket
+POST /request/policy      → stages the default policy + opens approval ticket
 ```
 
-Controls are created in `draft` state. They are NOT published until the
-generated approval tickets are themselves approved (either by humans or
-by `managing-ticket-approvals`).
+Do not use `POST /create/<type>` here. It saves the entity directly with
+no approval ticket, so it skips the review this workflow depends on. See
+`working-with-entities` § Write endpoints.
+
+Requested controls and policies are saved in `staging` state. They are
+published only after their approval tickets are approved, by a human or by
+`managing-ticket-approvals`.
 
 ## Quality checks (before producing the report)
 

@@ -36,11 +36,14 @@ GET /console/gates/:gate_entity_key/policies/controls
 | `GET /assets/children/:asset/gates/policies/controls?timestamp=` | Same, walking a release's child assets (a release bundles many assets). |
 | `GET /console/gates/:gate_entity_key/policies/controls` | The **config** view — the controls a gate requires independent of any asset/commit. Contrast with the runtime views above. |
 
-**Observed pass rule:** a gate passes for an asset when **every** required
-control either has no required evidence or its attestations all resolve to
-`pass` / `not required` / excused-by-annotation. A single required control
-with a `fail` (and no annotation) fails the gate. A gate with no controls
-defined reads as "not found" rather than pass. Read the per-control
+**Observed pass rule.** A gate passes for an asset when every required
+control either has no required evidence or has attestations that all resolve
+to `pass`, `warn`, `not required`, or excused by an annotation. One required
+control with an unannotated `fail` fails the gate. A gate version can instead
+list the results it accepts for each control in `passingResults`. That list can
+include `not found` for a control with no attestation, and any result outside
+the list blocks the gate. A gate with no controls defined reads as
+`not found`, not pass. Read the per-control
 attestations via `working-with-attestations`; do not infer from `result`
 alone (annotations excuse a non-pass).
 
@@ -50,11 +53,20 @@ alone (annotations excuse a non-pass).
 GET /gates/:gate_id/attestations/summary?limit=&orderBy=&page=&from=&to=&query=&result=&status=&entityVersion=
 ```
 
-Returns the gate's attestation roll-up — paged records each carrying a
-`result` and `status`. Filters: `result` (e.g. `pass`, `fail`), `status`
-(e.g. `error`), `from` / `to` (RFC3339), `query`, and `entityVersion` to scope
-to a specific gate version. The response is either a bare array (legacy) or an
-`{ items, pagination }` envelope. The `result` / `status` values are the
+Returns the gate's attestation roll-up as paged records, each with a `result`
+and a `status`. The filters are:
+
+- `result` (repeatable, for example `pass` or `fail`) and `status` (for
+  example `error`).
+- `from` and `to` (RFC3339), and `query`.
+- `entityVersion`, to scope to one gate version.
+- `commit`, `series_id`, `asset` (an asset UUID), and `branch`, to scope to one
+  asset or series.
+- `isAnnotated` and `isException`, to filter on excused rows.
+
+`limit` defaults to 100. A gate owner or manager sees every row. Anyone else
+sees only the rows for assets they can read. The response is either a bare
+array (legacy) or an `{ items, pagination }` envelope. The `result` / `status` values are the
 attestation vocabulary owned by `working-with-attestations`.
 
 ## Release lifecycle
@@ -73,7 +85,7 @@ GET  /evidence/assets/release/:uuid/links/snapshot
 | Endpoint | Use |
 |---|---|
 | `POST /releases` | Create a release (a versioned bundle of assets to gate). Optional `baseRepository` (UUID of an existing repository asset) names the one repository the release belongs to; a non-repository value is a 400. |
-| `GET /assets/releases/:uuid/status` | The release's lifecycle state and approval. Returns `releaseUuid`, `identifier`, `status` (the release's lifecycle status property, capitalized, e.g. `Pending`, `Approved`, `Released`), `approvalState`, optional `approvalResult`, and the release's approval `tickets`. It does not return per-gate results — use the gate evaluation endpoints for those. |
+| `GET /assets/releases/:uuid/status` | The release's lifecycle state and approval. Returns `releaseUuid`, `identifier`, `status` (the release's lifecycle status property, capitalized, for example `Pending`, `Approved`, `Released`), `approvalState`, optional `approvalResult`, and the release's approval `tickets`. It does not return per-gate results. Use the gate evaluation endpoints for those. A gate with `updatesReleaseStatus` set also moves the status. When such a gate fails, an open release moves to `Blocked`. A blocked release returns to `Pending` once every such gate passes. Gating never moves a closed release (`Released`, `Canceled`, `Rejected`, `Failed`). |
 | `PATCH /assets/releases/:uuid/status` | Move the release to another status. Body `{ "status": "..." }`; returns the updated status response. Release owners can transition freely; application owners who are resolved approvers on the release's ticket are limited by the ticket's state and result; anyone else is refused. Cancel and reject close the approval ticket; moving back to pending reopens it. |
 | `PATCH /assets/releases/:uuid` | Batch-update a release in one transaction: optional `status`, `baseRepository` (the uuid of the one repository asset the release belongs to; empty string clears it; any other write of it is refused), `jiraVersions` (fix-version assets to attach) and `jiraIssues` (issue property upserts). All-or-nothing; returns per-item `applied` flags. |
 | `POST …/evidence/scan` | Trigger evidence collection for the release (the release uuid or identifier). |
@@ -89,9 +101,11 @@ GET  /evidence/assets/release/:uuid/links/snapshot
    to learn the required controls per gate.
 3. Fetch each required control's attestation for that asset/commit (see
    `working-with-attestations`).
-4. A gate is blocked if any required control lacks a `pass` / `not required` /
-   excused attestation. Report the specific failing control(s), not just the
-   gate.
+4. A gate is blocked if any required control has no passing attestation.
+   Passing means `pass`, `warn`, `not required`, or excused. If the gate
+   version lists `passingResults` for the control, passing means a result in
+   that list instead. A control with no attestation counts as `not found`.
+   Report each failing control, not only the gate.
 
 ## Edge cases
 

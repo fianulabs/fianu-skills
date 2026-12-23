@@ -21,8 +21,8 @@ resource "fianu_index" "prod_repos" {
     description = "All repositories tagged tier=prod, owned by an engineering team."
     asset_type  = "repository"
     expressions = [
-      { source = "asset.labels exists tier && asset.labels.tier == 'prod'" },
-      { source = "asset.properties.owner startsWith 'team-'" },
+      { source = "$asset.labels.tier.(string) == 'prod'" },
+      { source = "$asset.properties.owner.(string).startsWith('team-')" },
     ]
   }
 }
@@ -69,7 +69,7 @@ Optional:
 
 Required:
 
-- `source` (String) CEL expression authored against the asset (e.g., `asset.scm.repository startsWith 'prod-'`). The provider pre-parses to the canonical form the server's validator expects; the raw text is preserved in the displayed CEL.
+- `source` (String) Canonical Fianu CEL evaluated against the asset, exactly as the console UI writes it (e.g., `$asset.scm.repository.(string).startsWith('prod-')`). Sent to the server verbatim.
 
 
 

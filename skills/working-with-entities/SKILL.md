@@ -11,8 +11,8 @@ Fianu entities are versioned, access-controlled configuration items. This
 skill is the canonical home for the HTTP contract that reads and writes
 them: controls, policies, policy exceptions, and gates. `POST /create/<type>`
 saves the entity directly. `POST /request/<type>` (control, gate, policy,
-policy_exception) saves a draft and opens an approval ticket that a human,
-or `managing-ticket-approvals`, acts on.
+policy_exception) saves the entity in `staging` state and opens an approval
+ticket that a human, or `managing-ticket-approvals`, acts on.
 
 Load this skill when an agent needs to fetch entity data, look up version
 history, discover an evidence schema, or kick off a create.
@@ -68,7 +68,9 @@ When called from a ticket workflow, branch on the ticket's `targetEntityType`:
 GET /controls/:entity_key/policies/history
 ```
 
-Returns the chronological list of policy versions for a control. Useful for
+Returns the published policies and policy exceptions on a control, each with
+its nested version history. Paged with `limit` (default 100) and `page`.
+`type=policy` or `type=policy_exception` narrows it. Useful for
 detecting patterns (repeated relaxations, recent reversals) in
 `analyzing-tickets` and `managing-ticket-approvals`.
 
@@ -89,22 +91,29 @@ POST /create/control            → saves the entity directly
 POST /create/policy             → saves the entity directly
 POST /create/policy_exception   → saves the entity directly
 POST /create/controls/gates     → saves a gate directly
-POST /request/control           → saves a draft + opens an approval ticket
-POST /request/policy            → saves a draft + opens an approval ticket
-POST /request/policy_exception  → saves a draft + opens an approval ticket
-POST /request/gate              → saves a draft + opens an approval ticket
-PUT  /request/control           → updates an existing entity: draft + approval ticket
-PUT  /request/policy            → updates an existing entity: draft + approval ticket
-PUT  /request/policy_exception  → updates an existing entity: draft + approval ticket
-PUT  /request/gate              → updates an existing entity: draft + approval ticket
+POST /request/control           → saves in staging + opens an approval ticket
+POST /request/policy            → saves in staging + opens an approval ticket
+POST /request/policy_exception  → saves in staging + opens an approval ticket
+POST /request/gate              → saves in staging + opens an approval ticket
+PUT  /request/control           → updates an existing entity: staging + approval ticket
+PUT  /request/policy            → updates an existing entity: staging + approval ticket
+PUT  /request/policy_exception  → updates an existing entity: staging + approval ticket
+PUT  /request/gate              → updates an existing entity: staging + approval ticket
+PUT  /gates/:entity_key         → updates only the sections sent, saved directly, bumps the major version
+PATCH /gates/:entity_key/pause  → pause or resume a gate (body: the pause config. Empty or null clears it.)
 ```
+
+A paused gate passes without running its checks. The pause config can limit
+this to assets that match a CEL expression. The pause needs a future
+`expiresAt`. Pausing does not create a new gate version. `PUT /gates/:entity_key`
+rejects a body that sets `gate.pausing`, so use the `pause` route.
 
 Two distinct routes per type, not one:
 
 - `POST /create/<type>` persists the entity immediately. No approval ticket.
   (There is no `/create/gate`; a gate is saved directly at
   `POST /create/controls/gates`, or goes through `/request/gate`.)
-- `POST /request/<type>` creates the entity in `draft` state and the
+- `POST /request/<type>` creates the entity in `staging` state and the
   platform automatically opens an approval ticket targeting it (the
   ticket's `targetEntityType` is `control`, `policy`, `policy_exception`,
   or `gate`). The entity is NOT `published` until a human (or agent via
@@ -134,9 +143,9 @@ A 409 means the entity was updated by another writer between read and
 write. Re-fetch and re-attempt, or surface to a human if the workflow
 cannot reconcile the conflict.
 
-### Draft not yet approved
+### Request not yet approved
 
-If an entity is in `draft` state, downstream operations that require the
+If an entity is in `staging` state, downstream operations that require the
 `published` version will fail. Either wait for the approval ticket or
 operate against the most recent published version.
 

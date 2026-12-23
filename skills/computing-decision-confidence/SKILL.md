@@ -65,10 +65,17 @@ must reason from the change itself. Raise scrutiny (lower confidence) when:
 
 Each scrutiny signal nudges confidence down. When reasoning by hand there
 is no formal formula — these are intuitions encoded in the comment so a
-human can verify. The in-platform agent instead reports several
-self-assessed signals (its own confidence, rule clarity, context
-completeness, change complexity) and the platform combines them as a
-weighted sum before applying the 0.70 cap and the gate table.
+human can verify. The in-platform agent instead self-assesses three
+signals (its own confidence, rule clarity, change complexity). The
+platform measures context completeness from how much ticket data it
+could fetch, adds a fixed historical-accuracy baseline, and combines the
+five as a weighted sum before applying the 0.70 cap and the gate table.
+
+Autonomous approve and deny is opt-in per tenant. The tenant's
+autonomous-approval setting carries a minimum confidence (default 0.75).
+Below that minimum, the platform posts only the analysis comment. When
+the parent control has no LLM context rules, the platform posts a
+comment saying so and does not run the analysis.
 
 ## Worked example
 

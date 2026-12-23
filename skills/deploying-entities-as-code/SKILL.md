@@ -161,7 +161,8 @@ or `strict`. With `none`, a changed existing control or gate is
 partially updated (the response lists `sectionsUpdated`), and a new entity is
 created in full; other entity types are replaced in full. `overwrite` always
 replaces the whole entity, and `strict` does the same after verifying the
-content against its source repository. Add `?dryRun=true` to validate without
+content against its source repository, so a `strict` request must carry
+`git.ref` and `git.contentPath`. Add `?dryRun=true` to validate without
 creating anything.
 
 ## Edge cases
