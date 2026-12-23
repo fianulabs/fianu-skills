@@ -9,10 +9,11 @@ description: Use when authoring or deploying Fianu entities as on-disk YAML pack
 
 The YAML deploy path treats each entity as a directory or file on disk and
 ships it to the Fianu Console via the `fianu console` CLI. Controls,
-policies, exceptions, indexes, and gates all use the same plan / test /
+policies, exceptions, and gates all use the same plan / test /
 deploy workflow; they differ only in the files they package. The CLI
 auto-detects each entity's type from its root-level `type` field, so a
-single `deploy` pass can mix all five.
+single `deploy` pass can mix all four. Indexes are authored as YAML too but
+are written through the typed index API (see the index section).
 
 Load this skill when an agent is authoring or editing on-disk entity
 packages. For the Terraform path, load `deploying-entities-terraform`. For
