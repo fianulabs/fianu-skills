@@ -1,6 +1,6 @@
 ---
 name: deploying-entities-yaml
-description: Use when authoring or deploying Fianu entities as on-disk YAML packages with the `fianu console` CLI. Covers the envs/<env>/{controls,policies,exceptions,indexes,gates}/ directory layout, the per-entity file matrix (spec.yaml, contents.yaml, rule.rego, detail.py, display.py, input/, data/, test/), the required policy shape (`enabled`, `detail.policy[]` variation list with CEL/index criteria), exception YAML, index and gate YAML, `fianu console plan/deploy/test`, and the multipart upload to /entities/artifacts/deploy.
+description: Use when authoring or deploying Fianu entities as on-disk YAML packages with the `fianu console` CLI. Covers the envs/<env>/{controls,policies,exceptions,indexes,gates}/ directory layout, the per-entity file matrix (spec.yaml, contents.yaml, rule.rego, detail.py, display.py, input/, data/, test/), the required policy shape (`detail.policy[]` variation list with CEL/index criteria), exception YAML, index and gate YAML, `fianu console plan/deploy/test`, and the multipart upload to /entities/artifacts/deploy.
 ---
 
 # Deploying Entities (YAML / CLI)
@@ -69,11 +69,15 @@ typically differ per environment — lenient in dev, strict in prod.
 | `index` | single YAML file, `type: "index"`; a reusable CEL asset-scope referenced by policy/gate criteria |
 | `gate` | single YAML file, `type: "gate"`; bundles required controls/gates into a composite decision, with inline policy + `gate.checks` |
 
-Exceptions use the same `enabled` + `detail.policy[]` + `criteria` shape as
-policies, with `type: "exception"` (both top-level and `detail.type`), a
-narrowing criteria block on every block, and a **required** `expiration`
-(an `expiration.timestamp` in the future, or `expiration.series`) and
-`justification.message`.
+Exceptions use the same `detail.policy[]` and `criteria` shape as policies,
+with three differences:
+
+- Set `type: "exception"` at the top level and in `detail.type`.
+- Give every block a `criteria` that narrows it.
+- Set an `expiration`, either a future `expiration.timestamp` or an
+  `expiration.series`. The server requires it.
+
+Add a `justification.message` as well. The server does not enforce it.
 
 ## spec.yaml — top-level shape
 
@@ -113,7 +117,7 @@ Matches the deployed policy files and the "v2 Simplified Format" policy
 template. Required fields are marked.
 
 ```yaml
-enabled: true                      # REQUIRED — present in every real policy file
+enabled: true                      # optional, the server does not read it
 name: "<Org> Standard: <Subject>"  # REQUIRED
 path: "<dot.notation.path>"        # REQUIRED — immutable
 type: "policy"                     # REQUIRED — "policy" | "exception"
@@ -122,7 +126,9 @@ detail:
   control:
     path: "<control-path>"         # REQUIRED — the control this policy binds to
   policy:                          # REQUIRED — ordered list of variation blocks
-    - policy:                      # first block, no criteria → catch-all default
+    - criteria:                    # first block, unscoped form: matches every repository
+        asset: { type: repository }
+      policy:
         required: true             # threshold map — matches control's policyTemplate.measures
         <threshold-section>:
           <metric>: <value>
@@ -134,7 +140,7 @@ detail:
         <threshold-section>:
           <metric>: <override-value>
   justification:
-    message: "<why this policy exists / why it changed>"   # REQUIRED
+    message: "<why this policy exists / why it changed>"   # recommended, not enforced on write
   expiration:
     timestamp: "<RFC3339>"         # must be in the future; optional for standard; exception needs this or `series`
 ```
@@ -157,8 +163,13 @@ fails at evaluation time.
 
 ### Variation criteria — three mutually exclusive forms
 
-A block with no `criteria` is the catch-all default. When present, `criteria`
-must be exactly one of (enforced by `PolicyAssetGroup.IsValid`):
+A block with no `criteria` is the catch-all default. It has no asset type of
+its own, so the policy needs an asset binding from somewhere else. Either set
+`criteria.asset.type` on every block, using the unscoped form (3 below) for the
+catch-all, or list the types under `detail.override.asset.types` (for example
+`[repository]`). The server rejects a policy with neither.
+
+When present, `criteria` must be exactly one of (enforced by `PolicyAssetGroup.IsValid`):
 
 1. **Inline CEL** — `asset: { type: ... }` plus either `expression: "<CEL>"`
    (singular shorthand, what the real repo uses) or `expressions: [{ expression: "<CEL>" }]`
@@ -246,7 +257,11 @@ detail:
 A gate bundles `required_controls` (and chained `required_gates`) into one
 composite pass/fail. The inline `policy` carries the requirements; the
 server materialises it as a separate `policy` entity whose `control.path`
-references the gate, so a gate with no policy enforces nothing.
+references the gate, so a gate with no policy enforces nothing. In a policy
+bound to a gate, each `apply` variation's `policy.controls` lists the required
+controls and gates as entity UUIDs or `{id, passingResults}` objects. A
+`passingResults` list, when given, must include `pass`. The server rejects a
+standard gate policy variation without `controls`.
 `gate.checks[].matching[]` carries per-scope `protectionLevel` overrides using
 the same CEL/index criteria shape (most-restrictive wins: `enforce` >
 `check`). Each check also takes `gatingSources` and `completionAction`, and

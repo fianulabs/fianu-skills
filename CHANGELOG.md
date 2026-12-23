@@ -13,6 +13,14 @@ to [Semantic Versioning](https://semver.org/).
 - Bounded reads: `api-conventions.md` and `using-fianu-api` tell a skill to size a read by the question. Filter and take one page on an inventory route (`assets`, `assets/summaries`, `releases`, `notes`, `evidence/notes`), and keep `--paginate` for a work queue such as tickets. `validate-skills.sh` fails a skill file that shows `--paginate` on an inventory route.
 
 ### Changed
+- Drift fixes from the platform at `2f57337`, checked claim by claim. This replaces drift PRs #38 to #46.
+  - `converting-frameworks-to-controls` files controls and policies through `POST /request/<type>`. That route opens the approval ticket and saves the entity in `staging` state.
+  - Tickets: `grants` on approve, and `POST /tickets/:uuid/refresh`.
+  - Gates: summary filters, `warn` and `passingResults`, release status moves from gates with `updatesReleaseStatus`, `PUT /gates/:entity_key`, and pause.
+  - Indexes: the preview body, refresh responses, and how `$series` affects members.
+  - Entities: the plugin sample route, `evidenceSubmission` under `config`, the policy asset binding, deploy `strict` mode, and the multipart upload.
+- Terraform provider docs re-synced to v0.8.0. `sync-provider-docs.sh` now copies only the generated pages, not the provider's design notes.
+- `api-index.md` regenerated from the gateway at `2f57337` (1009 routes).
 - `api-index.md` regenerated; routes marked deprecated at the gateway are no longer listed. Removed: `GET /api/applications` (use `GET /api/assets?assetType=application`), `POST /api/applications` (use `POST /api/assets`), `PATCH /api/applications/:uuid` (use `PUT /api/assets/:asset_uuid`), `POST /api/create/applications` (use `POST /api/assets`), `GET /api/entities/applications/:code` and its alias `GET /api/applications/:code` (use `GET /api/assets?assetType=application&identifier=<code>`). These routes still answer, with a `Deprecation` header.
 - Removed maintainer-only "Maintenance" source tables and internal repo pointers from skill bodies. Customer-facing facts are unchanged.
 - `api-index.md` drops `/api/internal/` routes and the owning-service column. Columns are now `METHOD  PATH  DEST  AUTH`. Every role a route requires stays listed: all of them can be assigned to customers.

@@ -35,6 +35,18 @@ by the relation's path (the catalog's "Relation path" column, not the plugin
 name), so a relation the control does not subscribe to returns an empty list.
 Add the subscription to a draft control first.
 
+To see a producer's evidence shape before any control exists, use the
+control-free sample instead:
+
+```
+GET /plugins/:relationPath/sample
+```
+
+`:relationPath` is the catalog's "Relation path" value. The response is one
+generated sample occurrence (`schema`, `sampleOutput`, `fields`). No control
+mapping is applied to it. It returns 404 when no plugin publishes that path or
+the plugin publishes no schema for it.
+
 The response lists the field paths and types available in the plugin's
 evidence output (the `input.detail.*` shape that Rego rules reference). Use
 these field paths to write the Rego rule via `writing-rego-rules`.
