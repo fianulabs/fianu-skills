@@ -45,7 +45,7 @@ the server.
 |---|---|---|---|
 | `control` | ✅ | ✅ `fianu_control` | Full parity. |
 | `policy` | ✅ | ✅ `fianu_policy` | Full parity. |
-| `policy_exception` | ✅ (exception template) | ✅ via `fianu_policy` with `type = "exception"` | Same wire shape; CLI and provider treat exception as a policy subtype. |
+| `policy_exception` | ✅ (exception template) | ✅ `fianu_policy_exception` | `fianu_policy` does not accept `exception`; the provider has a separate resource for it. |
 | `gate` | ✅ (`type: "gate"`) | ✅ `fianu_gate` | Full parity. Inline policy + gate checks; the CLI auto-detects the type from the file's root `type` field. |
 | `index` | ✅ (`type: "index"`) | ✅ `fianu_index` | Reusable CEL asset-scope. `POST /entities/artifacts/deploy` rejects `index` as an unsupported entity type; write indexes through the typed index API (see `working-with-indexes`). |
 | `environment` | ❌ | ✅ `fianu_environment` | Use Terraform. The deploy endpoint has a deployer registered for it. |
