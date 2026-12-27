@@ -52,7 +52,8 @@ POST   /entities/indexes/:key/refresh
 - `POST` body is the StandardEntity envelope (the same shape the entity
   mappers produce). `POST` and `PATCH` return the bare index with its compute
   state, the same shape as `GET /entities/indexes/:key`.
-- `DELETE` is a **soft-delete / archive**, not a hard delete.
+- `DELETE` is a **soft-delete / archive**, not a hard delete. `PATCH` and
+  `DELETE` are admin-only, like `refresh`.
 - `POST .../refresh` recomputes an index inline and is admin-only. Use it to
   clear a `stale` or `error` state instead of waiting for the worker. It
   returns `{"status":"refreshed"}`. It returns `{"status":"raced"}` when the
@@ -74,7 +75,7 @@ GET  /entities/indexes/:key/preview/assets?page=&limit=&search=   ← SAVED inde
 
 | Path | When | Notes |
 |---|---|---|
-| `POST /entities/indexes/preview` | Previewing an unsaved expression set. | Compiles the CEL and matches assets live. **Pagination goes in the request body** (`page`, `limit`). The route ignores a query string. The body fields are `expressions`, `assetTypePath`, and `combineWith`, plus the optional `page`, `limit` (default 100, max 1000), and `search`. Do not send an empty `search`. The match drops criteria fields that exist only at evaluation, such as `$series.*`, so the preview lists every asset that the rest of the criteria matches. |
+| `POST /entities/indexes/preview` | Previewing an unsaved expression set. | Compiles the CEL and matches assets live. **Pagination goes in the request body** (`page`, `limit`). The route ignores a query string. The body fields are `expressions`, `assetTypePath`, and `combineWith`, plus the optional `page`, `limit` (default 100, max 1000), and `search`. Do not send an empty `search`. The match drops criteria fields that exist only at evaluation, such as `$series.*`, so the preview lists every asset that the rest of the criteria matches. An empty `expressions` list previews the asset type's default (catch-all) index. |
 | `GET /entities/indexes/:key/preview/assets` | Previewing a **saved** index. | Reads the worker-materialized members — no CEL re-translation. Same `{ items, pagination }` envelope as the draft preview. |
 
 ## Compute lifecycle
