@@ -99,6 +99,7 @@ PUT  /request/control           → updates an existing entity: staging + approv
 PUT  /request/policy            → updates an existing entity: staging + approval ticket
 PUT  /request/policy_exception  → updates an existing entity: staging + approval ticket
 PUT  /request/gate              → updates an existing entity: staging + approval ticket
+PUT  /controls/:entity_key      → updates only the sections sent, saved directly, bumps the major version
 PUT  /gates/:entity_key         → updates only the sections sent, saved directly, bumps the major version
 PATCH /gates/:entity_key/pause  → pause or resume a gate (body: the pause config. Empty or null clears it.)
 ```
