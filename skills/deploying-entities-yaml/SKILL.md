@@ -240,7 +240,7 @@ detail:
   display_key: "BSEC"              # short uppercase code
   environments:
     - path: "env.prod"
-  policy:                          # inline policy — deploys as a separate policy keyed to the gate
+  policy:                          # inline policy — the Terraform provider deploys it as a separate policy keyed to the gate
     variations:
       - required_controls:
           - "terraform.example.iac.scan"
@@ -256,8 +256,10 @@ detail:
 
 A gate bundles `required_controls` (and chained `required_gates`) into one
 composite pass/fail. The inline `policy` carries the requirements; the
-server materialises it as a separate `policy` entity whose `control.path`
-references the gate, so a gate with no policy enforces nothing. In a policy
+Terraform provider deploys it as a separate `policy` entity whose `control.path`
+references the gate. The deploy endpoint takes no inline policy, so a gate
+deployed from YAML needs its own policy file with that `control.path`, and a
+gate with no policy enforces nothing. In a policy
 bound to a gate, each `apply` variation's `policy.controls` lists the required
 controls and gates as entity UUIDs or `{id, passingResults}` objects. A
 `passingResults` list, when given, must include `pass`. The server rejects a
