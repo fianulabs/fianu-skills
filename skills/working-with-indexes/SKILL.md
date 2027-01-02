@@ -52,7 +52,9 @@ POST   /entities/indexes/:key/refresh
 - `POST` body is the StandardEntity envelope (the same shape the entity
   mappers produce). `POST` and `PATCH` return the bare index with its compute
   state, the same shape as `GET /entities/indexes/:key`.
-- `DELETE` is a **soft-delete / archive**, not a hard delete.
+- `PATCH` and `DELETE` are admin-only; `POST` needs create permission on indexes.
+- `DELETE` is a **soft-delete / archive**, not a hard delete. It returns
+  `{"status":"archived"}`, or 404 when no index matches the key.
 - `POST .../refresh` recomputes an index inline and is admin-only. Use it to
   clear a `stale` or `error` state instead of waiting for the worker. It
   returns `{"status":"refreshed"}`. It returns `{"status":"raced"}` when the

@@ -50,7 +50,7 @@ Every block in this table takes `title` and `subtitle`, except `report-cover`, w
 
 - Status is a closed set: `pass`, `fail`, `warn`, `missing`, `na`. The blocks draw each with its colour, a glyph and a word (Pass, Fail, Warning, No evidence, Not required). Supply the status, never a colour.
 - `missing` means no evidence was recorded. It is neither a pass nor a fail. When it is a large share, say so in a subtitle.
-- A not required result passes, as it does at a gate: `summary.passing`, every `passRate` and the "N of M pass" counts of the `status-matrix` and `statusBars` all count it, though the blocks draw it as Not required.
+- A not required result is out of scope: on a `control_status` dataset `summary.notRequired` counts it, and `summary.passing`, `summary.total` and `summary.passRate` leave it out (a rate over nothing in scope is null and prints n/a). The blocks draw it as Not required.
 - Commits use `format: sha` (7 characters). Event times use `datetime`, expiries `date`.
 - Names stay as the tenant spells them.
 

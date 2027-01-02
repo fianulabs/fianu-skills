@@ -229,6 +229,9 @@ last-N — `{ assetUuid, limit (1–10), defaultBranchOnly?, branch? }`. Mutuall
 exclusive per item; max 100 items. `project`: `""` = per-control rows,
 `"summary"` = per-asset envelope, `"overview"` = counts only (400 when any item
 uses last-N). Any last-N item makes the whole response grouped by asset.
+Set `"includeHasHistory": true` to have each attestation carry a boolean
+`hasHistory` (true when the live attestation has prior replays); it is off by
+default.
 
 Batch `seriesType` is validated to `branch` | `commit`. That restricts the
 **label**, not the value — with `seriesType: "commit"` the `seriesId` is passed
